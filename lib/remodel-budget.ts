@@ -1,9 +1,4 @@
-/**
- * Budget planning only, not a quote or cost-per-square-foot schedule.
- * Reference amounts are Groovy Builds' approved public ranges.
- * An uncalibrated option is deliberately null: it cannot produce an invented price.
- * A bespoke/structural/uncertain scope always requires consultation.
- */
+/** Preliminary planning bands; review against current Groovy Builds estimates before publishing. */
 export type ProjectType = "hall-bath" | "primary-bath" | "kitchen";
 export type SizeBand = "compact" | "typical" | "large" | "unsure";
 export type Layout = "same" | "moderate" | "major";
@@ -20,37 +15,32 @@ export type Selection = {
   complexity: Complexity;
 };
 
+
 export type PlanningRange = { low: number; high: number | null };
-type Adjustment = { low: number; high: number };
-type Factor<T extends string> = Record<T, Adjustment | null>;
-export type ProjectPricing = {
+type Band = { low: number; high: number };
+type RateTable = {
   reference: PlanningRange;
-  /** Optional broader planning ranges, only populate after Kyle approves them. */
-  standardTier?: PlanningRange;
-  complexTier?: PlanningRange;
-  /** Specific anchor for a typical-size, same-layout premium full remodel without specialty features. */
-  typicalPremiumAnchor?: PlanningRange;
-  size: Factor<"compact" | "typical" | "large">;
-  layout: Factor<"same" | "moderate">;
-  finish: Factor<"quality" | "premium">;
-  complexity: Factor<"none" | "features">;
+  sizes: Record<"compact" | "typical" | "large", Band>;
+  layout: Band;
+  premium: Band;
+  custom: Band;
+  specialty: Band;
 };
-export type PricingModel = Record<ProjectType, ProjectPricing>;
-
-const unchanged = { low: 0, high: 0 } as const;
-const referenceFactors = {
-  size: { compact: unchanged, typical: unchanged, large: null },
-  layout: { same: unchanged, moderate: null },
-  finish: { quality: unchanged, premium: null },
-  complexity: { none: unchanged, features: null },
-} as const;
-
-export const PRICING_MODEL: PricingModel = {
-  "hall-bath": { reference: { low: 30000, high: 45000 }, ...referenceFactors },
-  "primary-bath": { reference: { low: 35000, high: null }, ...referenceFactors },
-  kitchen: { reference: { low: 45000, high: null }, ...referenceFactors, typicalPremiumAnchor: { low: 55000, high: null } },
+const band = (low: number, high: number): Band => ({ low: low * 1000, high: high * 1000 });
+export const PRICING_MODEL: Record<ProjectType, RateTable> = {
+  "hall-bath": {
+    reference: band(30,45), sizes: {compact:band(30,40),typical:band(30,45),large:band(35,55)},
+    layout:band(4,8),premium:band(5,10),custom:band(10,20),specialty:band(3,6),
+  },
+  "primary-bath": {
+    reference:{low:35000,high:null},sizes:{compact:band(35,45),typical:band(35,50),large:band(45,65)},
+    layout:band(6,12),premium:band(8,15),custom:band(15,30),specialty:band(5,10),
+  },
+  kitchen:{
+    reference:{low:45000,high:null},sizes:{compact:band(45,55),typical:band(45,65),large:band(55,80)},
+    layout:band(8,15),premium:band(10,15),custom:band(25,40),specialty:band(6,12),
+  },
 };
-
 export const PROJECTS: Record<ProjectType, { label: string; detail: string; service: "bathrooms" | "kitchens"; path: string; sizes: [string, string, string] }> = {
   "hall-bath": {
     label: "Hall bathroom",
@@ -87,13 +77,14 @@ export function defaultSelection(project: ProjectType = "hall-bath"): Selection 
   return { project, size: "typical", layout: "same", scope: "full", finish: "quality", complexity: "none" };
 }
 
+
 export type BudgetResult = {
-  kind: "range" | "starting-point" | "consultation";
+  kind: "range" | "consultation";
   reference: PlanningRange;
-  estimate: PlanningRange | null;
+  estimate: Band | null;
+  breakdown: readonly {label: string; amount: Band}[];
   reasons: readonly string[];
 };
-
 export const choiceLabels = {
   size: { compact: "Compact", typical: "Typical size", large: "Large", unsure: "Not sure" },
   layout: { same: "Keep the current layout", moderate: "Reconfigure some elements", major: "Major changes or not sure" },
@@ -102,70 +93,27 @@ export const choiceLabels = {
   complexity: { none: "None identified", features: "Additional specialty features", conditions: "Unknown existing conditions" },
 } as const;
 
-function validRange(range: PlanningRange) {
-  return Number.isFinite(range.low) && range.low > 0 &&
-    (range.high === null || (Number.isFinite(range.high) && range.high >= range.low));
-}
 
-function addRule(adjustment: Adjustment | null | undefined, reason: string, reasons: string[], adjustments: Adjustment[]) {
-  if (!adjustment || !Number.isFinite(adjustment.low) || !Number.isFinite(adjustment.high) ||
-      adjustment.low < 0 || adjustment.high < adjustment.low) {
-    reasons.push(reason);
-  } else {
-    adjustments.push(adjustment);
-  }
-}
-
-export function estimateBudget(selection: Selection, model: PricingModel = PRICING_MODEL): BudgetResult {
-  const pricing = model[selection.project];
-  if (!pricing || !validRange(pricing.reference)) {
-    throw new Error("Invalid or missing project pricing reference");
-  }
-  const reference = { ...pricing.reference };
+export function estimateBudget(selection: Selection): BudgetResult {
+  const pricing = PRICING_MODEL[selection.project];
+  const reference = pricing.reference;
   const reasons: string[] = [];
-  const adjustments: Adjustment[] = [];
-
-  // Hard consultation gates always beat optional numeric pricing tiers.
-  if (selection.scope !== "full") reasons.push("Selective or still-undefined work needs a defined scope before we can estimate it.");
-  if (selection.size === "unsure") reasons.push("We'll need to confirm the room's dimensions.");
-  if (selection.layout === "major") reasons.push("Structural, major plumbing or otherwise uncertain layout changes need a site-specific design and scope.");
-  if (selection.finish === "custom") reasons.push("Bespoke cabinetry, specialty materials or custom fabrication need project-specific selections and pricing.");
-  if (selection.complexity === "conditions") reasons.push("Unknown conditions such as moisture damage, structural issues or outdated systems must be evaluated before pricing.");
-  if (reasons.length) return { kind: "consultation", reference, estimate: null, reasons };
-
-  // This is a narrowly calibrated starting point, not a universal premium surcharge.
-  if (selection.size === "typical" && selection.layout === "same" &&
-      selection.finish === "premium" && selection.complexity === "none" &&
-      pricing.typicalPremiumAnchor && validRange(pricing.typicalPremiumAnchor)) {
-    const estimate = { ...pricing.typicalPremiumAnchor };
-    return { kind: estimate.high === null ? "starting-point" : "range", reference, estimate, reasons };
-  }
-
-  // A confirmed complex tier is used once, never compounded with size/finish/layout surcharges.
-  const isComplex = selection.size === "large" || selection.layout === "moderate" ||
-    selection.finish === "premium" || selection.complexity === "features";
-  const tier = isComplex ? pricing.complexTier : pricing.standardTier;
-  if (tier) {
-    if (!validRange(tier)) return { kind: "consultation", reference, estimate: null, reasons: ["This project needs an individual planning estimate."] };
-    const estimate = { low: Math.floor(tier.low / 1000) * 1000, high: tier.high === null ? null : Math.ceil(tier.high / 1000) * 1000 };
-    return { kind: tier.high === null ? "starting-point" : "range", reference, estimate, reasons };
-  }
-
-  // Without a confirmed complex tier, only explicitly calibrated additive amounts may be applied.
-  if (selection.size !== "unsure") addRule(pricing.size[selection.size], "Larger rooms need a closer review of quantities and the layout.", reasons, adjustments);
-  if (selection.layout !== "major") addRule(pricing.layout[selection.layout], "Reconfigured fixtures or cabinetry need a closer review of layout and trade work.", reasons, adjustments);
-  if (selection.finish !== "custom") addRule(pricing.finish[selection.finish], "Premium selections can vary considerably in price and installation requirements.", reasons, adjustments);
-  if (selection.complexity !== "conditions") addRule(pricing.complexity[selection.complexity], "Specialty features need a defined scope before their cost can be estimated.", reasons, adjustments);
-  if (reasons.length) return { kind: "consultation", reference, estimate: null, reasons };
-
-  const base = pricing.standardTier && validRange(pricing.standardTier) ? pricing.standardTier : reference;
-  const low = base.low + adjustments.reduce((sum, item) => sum + item.low, 0);
-  const high = base.high === null ? null : base.high + adjustments.reduce((sum, item) => sum + item.high, 0);
-  // Broad planning results, never a dollar-exact quote.
-  const estimate = { low: Math.floor(low / 1000) * 1000, high: high === null ? null : Math.ceil(high / 1000) * 1000 };
-  return { kind: high === null ? "starting-point" : "range", reference, estimate, reasons };
+  if (selection.scope !== "full") reasons.push("This calculator is for complete renovations; selective work needs a separate scope.");
+  if (selection.size === "unsure") reasons.push("Confirm room dimensions to calculate its starting range.");
+  if (selection.layout === "major") reasons.push("Structural changes, expansions and major service relocation need a site-specific design and estimate.");
+  if (selection.complexity === "conditions") reasons.push("Concealed damage, structural issues or outdated systems must be assessed separately.");
+  const breakdown: {label: string; amount: Band}[] = [];
+  if (selection.size !== "unsure") breakdown.push({label: "Complete remodel · " + choiceLabels.size[selection.size], amount: pricing.sizes[selection.size]});
+  if (selection.layout === "moderate") breakdown.push({label: "Nonstructural layout changes", amount: pricing.layout});
+  if (selection.finish === "premium") breakdown.push({label: "Premium finishes", amount: pricing.premium});
+  if (selection.finish === "custom") breakdown.push({label: "Custom finish allowance", amount: pricing.custom});
+  if (selection.complexity === "features") breakdown.push({label: "Additional feature allowance", amount: pricing.specialty});
+  if (reasons.length) return {kind:"consultation",reference,estimate:null,breakdown:[],reasons};
+  const estimate = breakdown.reduce((sum, item) => ({
+    low: sum.low + item.amount.low, high: sum.high + item.amount.high
+  }), {low:0,high:0});
+  return {kind:"range", reference,estimate,breakdown,reasons};
 }
-
 export function formatPlanningRange(range: PlanningRange): string {
   const dollars = (value: number) => new Intl.NumberFormat("en-US", {
     style: "currency", currency: "USD", maximumFractionDigits: 0,

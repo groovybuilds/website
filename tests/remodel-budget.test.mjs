@@ -1,92 +1,53 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  defaultSelection, estimateBudget, formatPlanningRange, inquiryHref, projectFromQuery,
-  PROJECT_TYPES, PROJECTS, PRICING_MODEL, selectionSummary,
-} from "../lib/remodel-budget.ts";
-
-test("only currently approved public references are offered for unmodified straightforward selections", () => {
-  const hall = estimateBudget(defaultSelection("hall-bath"));
-  assert.equal(hall.kind, "range");
-  assert.deepEqual(hall.estimate, { low: 30000, high: 45000 });
-  const primary = estimateBudget(defaultSelection("primary-bath"));
-  assert.equal(primary.kind, "starting-point");
-  assert.deepEqual(primary.estimate, { low: 35000, high: null });
-  const kitchen = estimateBudget(defaultSelection("kitchen"));
-  assert.equal(kitchen.kind, "starting-point");
-  assert.deepEqual(kitchen.estimate, { low: 45000, high: null });
-  assert.equal(formatPlanningRange(hall.estimate), "$30,000–$45,000");
-  assert.equal(formatPlanningRange(primary.estimate), "$35,000+");
-  assert.equal(formatPlanningRange(kitchen.estimate), "$45,000+");
+import {defaultSelection,estimateBudget,formatPlanningRange,inquiryHref,projectFromQuery,PROJECT_TYPES,PROJECTS,PRICING_MODEL,selectionSummary} from "../lib/remodel-budget.ts";
+test("default bands and kitchen premium anchor",()=>{
+  assert.deepEqual(estimateBudget(defaultSelection("hall-bath")).estimate,{low:30000,high:45000});
+  assert.equal(estimateBudget(defaultSelection("primary-bath")).estimate.low,35000);
+  assert.equal(estimateBudget(defaultSelection("kitchen")).estimate.low,45000);
+  assert.equal(estimateBudget({...defaultSelection("kitchen"),finish:"premium"}).estimate.low,55000);
 });
-
-test("compact rooms don't generate fake proportional savings", () => {
-  for (const project of PROJECT_TYPES) {
-    assert.deepEqual(estimateBudget({ ...defaultSelection(project), size: "compact" }).estimate, PRICING_MODEL[project].reference);
+test("all 108 known full-remodel combinations produce a range with additive breakdown",()=>{
+  let count=0;
+  for(const project of PROJECT_TYPES)
+    for(const size of ["compact","typical","large"])
+      for(const layout of ["same","moderate"])
+        for(const finish of ["quality","premium","custom"])
+          for(const complexity of ["none","features"]){
+            const r=estimateBudget({project,size,layout,scope:"full",finish,complexity});
+            assert.equal(r.kind,"range"); assert.ok(r.estimate.high>=r.estimate.low);
+            assert.deepEqual(r.estimate,r.breakdown.reduce((sum,row)=>({low:sum.low+row.amount.low,high:sum.high+row.amount.high}),{low:0,high:0}));
+            count++;
+          }
+  assert.equal(count,108);
+});
+test("size, layout, finish and specialty pricing change independently and reversibly",()=>{
+ for(const project of PROJECT_TYPES){
+  const initial=defaultSelection(project);
+  const base=estimateBudget(initial).estimate;
+  assert.ok(estimateBudget({...initial,size:"compact"}).estimate.high<base.high);
+  assert.ok(estimateBudget({...initial,size:"large"}).estimate.low>base.low);
+  for(const options of [{layout:"moderate"},{finish:"premium"},{finish:"custom"},{complexity:"features"}]){
+   assert.ok(estimateBudget({...initial,...options}).estimate.low>base.low);
   }
+  assert.ok(estimateBudget({...initial,finish:"custom"}).estimate.low>estimateBudget({...initial,finish:"premium"}).estimate.low);
+  assert.deepEqual(estimateBudget(initial).estimate,base);
+ }
 });
-
-test("uncalibrated add-ons require consultation and a public reference is not presented as their customized estimate", () => {
-  for (const project of PROJECT_TYPES) {
-    for (const extra of [{ size: "large" }, { layout: "moderate" }, { finish: "premium" }, { complexity: "features" }]) {
-      if (project === "kitchen" && extra.finish === "premium") continue;
-      const result = estimateBudget({ ...defaultSelection(project), ...extra });
-      assert.equal(result.kind, "consultation");
-      assert.equal(result.estimate, null);
-      assert.deepEqual(result.reference, PRICING_MODEL[project].reference);
-      assert.ok(result.reasons.length > 0);
-    }
-  }
+test("stacked kitchen selections",()=>{
+  const r=estimateBudget({...defaultSelection("kitchen"),size:"large",layout:"moderate",finish:"premium",complexity:"features"});
+  assert.deepEqual(r.estimate,{low:79000,high:122000});assert.equal(r.breakdown.length,4);
 });
-
-test("hall bath size bands reflect actual typical footprint", () => {
-  assert.deepEqual(PROJECTS["hall-bath"].sizes, ["Under 40 sq ft", "40–60 sq ft", "Over 60 sq ft"]);
+test("unknown and out-of-scope work still requires consultation",()=>{
+ for(const project of PROJECT_TYPES)for(const options of [{size:"unsure"},{layout:"major"},{scope:"selective"},{scope:"unsure"},{complexity:"conditions"}]){
+  const r=estimateBudget({...defaultSelection(project),...options,finish:"premium"});assert.equal(r.kind,"consultation");assert.equal(r.estimate,null);assert.ok(r.reasons.length);
+ }
 });
-
-test("premium kitchen anchor only applies to typical-size, same-layout full scope without specialty additions", () => {
-  const premium = { ...defaultSelection("kitchen"), finish: "premium" };
-  const result = estimateBudget(premium);
-  assert.equal(result.kind, "starting-point");
-  assert.deepEqual(result.estimate, { low: 55000, high: null });
-  assert.deepEqual(result.reference, { low: 45000, high: null });
-  assert.equal(formatPlanningRange(result.estimate), "$55,000+");
-  for (const extra of [{ size: "compact" }, { size: "large" }, { size: "unsure" }, { layout: "moderate" }, { layout: "major" }, { scope: "selective" }, { scope: "unsure" }, { finish: "custom" }, { complexity: "features" }, { complexity: "conditions" }]) {
-    assert.equal(estimateBudget({ ...premium, ...extra }).kind, "consultation");
-  }
-});
-
-test("a calibrated per-factor model can add validated positive dollars without inventing a ceiling", () => {
-  const model = structuredClone(PRICING_MODEL);
-  model["primary-bath"].finish.premium = { low: 6000, high: 10000 };
-  const result = estimateBudget({ ...defaultSelection("primary-bath"), finish: "premium" }, model);
-  assert.deepEqual(result.estimate, { low: 41000, high: null });
-  model["hall-bath"].layout.moderate = { low: -3000, high: 5000 };
-  assert.equal(estimateBudget({ ...defaultSelection("hall-bath"), layout: "moderate" }, model).kind, "consultation");
-});
-
-test("optional configured tiers are selected once, and never override hard consultation gates", () => {
-  const model = structuredClone(PRICING_MODEL);
-  // Synthetic test fixture, not an approved price table.
-  model["hall-bath"].standardTier = { low: 39000, high: 51000 };
-  model["hall-bath"].complexTier = { low: 53000, high: 71000 };
-  model["hall-bath"].finish.premium = { low: 8000, high: 12000 };
-  assert.deepEqual(estimateBudget(defaultSelection("hall-bath"), model).estimate, { low: 39000, high: 51000 });
-  assert.deepEqual(estimateBudget({ ...defaultSelection("hall-bath"), size: "large", finish: "premium", layout: "moderate", complexity: "features" }, model).estimate, { low: 53000, high: 71000 });
-  for (const hard of [{ scope: "selective" }, { scope: "unsure" }, { size: "unsure" }, { layout: "major" }, { finish: "custom" }, { complexity: "conditions" }]) {
-    const result = estimateBudget({ ...defaultSelection("hall-bath"), finish: "premium", ...hard }, model);
-    assert.equal(result.kind, "consultation");
-    assert.equal(result.estimate, null);
-  }
-});
-
-test("validated project query and explicit contact link carry only service type; no notes or budget values", () => {
-  assert.equal(projectFromQuery("kitchen"), "kitchen");
-  assert.equal(projectFromQuery(["kitchen", "hall-bath"]), "hall-bath");
-  assert.equal(projectFromQuery("unknown"), "hall-bath");
-  assert.equal(inquiryHref("primary-bath"), "/contact?service=bathrooms");
-  assert.equal(inquiryHref("kitchen"), "/contact?service=kitchens");
-  const notes = selectionSummary(defaultSelection("kitchen"));
-  assert.match(notes, /Project: Kitchen/);
-  assert.match(notes, /120–220 sq ft/);
-  assert.doesNotMatch(notes, /\$|quote/);
+test("sizes and contact links remain correct",()=>{
+ assert.deepEqual(PROJECTS["hall-bath"].sizes,["Under 40 sq ft","40–60 sq ft","Over 60 sq ft"]);
+ assert.equal(projectFromQuery("kitchen"),"kitchen");assert.equal(projectFromQuery("invalid"),"hall-bath");
+ assert.equal(inquiryHref("kitchen"),"/contact?service=kitchens");
+ assert.equal(inquiryHref("primary-bath"),"/contact?service=bathrooms");
+ assert.match(selectionSummary(defaultSelection("kitchen")),/120–220 sq ft/);
+ assert.equal(formatPlanningRange({low:55000,high:80000}),"$55,000–$80,000");
 });

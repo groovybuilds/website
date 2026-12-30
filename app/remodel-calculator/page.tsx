@@ -38,7 +38,7 @@ export default async function RemodelCalculatorPage({ searchParams }: { searchPa
         <section className="relative border-b border-white/10 py-10 sm:py-14">
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-white/50">Project planning</p>
           <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">Make room for the right budget.</h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">Get a starting point for your bathroom or kitchen remodel. Choose the features that best describe your project and see the planning guidance for the scope you have in mind.</p>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">Build an early budget for your kitchen or bathroom remodel. Change the room size, layout, finishes and features to see your estimated investment update as you go.</p>
           <p className="mt-5 text-xs leading-5 tracking-wide text-white/50">Nashville • Franklin • Brentwood • Middle Tennessee</p>
         </section>
 
