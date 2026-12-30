@@ -73,15 +73,17 @@ export default async function ServicePage({ params }: ServicePageProps) {
             <h1 className="mt-5 text-4xl leading-[1.08] font-semibold tracking-tight sm:text-6xl">{service.headline}</h1>
             <p className="mt-5 text-sm font-medium text-white/65 sm:text-base">{service.title}</p>
             <p className="mt-5 max-w-xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">{service.intro}</p>
+            {service.key === "ground-up" && leadImage ? <p className="mt-5 max-w-xl rounded-xl border border-white/15 bg-white/[0.04] p-4 text-sm leading-6 text-white/75"><strong className="text-white/95">Trade craftsmanship example:</strong> These photos feature our primary-shower tile installation within a custom timber-frame home in Mt. Juliet, not a whole-home build by Groovy Builds.</p> : null}
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href={href} className="rounded-full bg-[#f4f0e8] px-6 py-3 text-sm font-semibold text-black transition hover:bg-white">Tell us about your project →</Link>
-              {leadImage ? <a href="#portfolio" className="rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white/85 transition hover:border-white/35">View the work ↓</a> : null}
+              {leadImage ? <a href="#portfolio" className="rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white/85 transition hover:border-white/35">{service.key === "ground-up" ? "View trade detail ↓" : "View the work ↓"}</a> : null}
             </div>
             <p className="mt-8 text-xs leading-5 tracking-wide text-white/45">{AREA}</p>
           </div>
           {leadImage ? <figure className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] shadow-[0_20px_60px_rgba(0,0,0,0.5)]">
             <div className="relative aspect-[5/6] w-full overflow-hidden bg-neutral-900">
               <Image src={leadImage.src} alt={leadImage.alt} fill preload sizes="(min-width: 1024px) 39vw, 100vw" className="object-cover object-center" />
+              {leadImage.kind === "render" ? <span className="absolute left-3 top-3 rounded-full bg-black/85 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-white">3D rendering</span> : service.key === "renders" ? <span className="absolute left-3 top-3 rounded-full bg-black/85 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-white">Completed photo</span> : service.key === "ground-up" ? <span className="absolute left-3 top-3 rounded-full bg-black/85 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-white">Trade craftsmanship</span> : null}
             </div>
             {leadImage.caption ? <figcaption className="p-4 text-xs leading-relaxed text-white/65">{leadImage.caption}</figcaption> : null}
           </figure> : <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-8 sm:p-10">
@@ -94,11 +96,11 @@ export default async function ServicePage({ params }: ServicePageProps) {
 
         {service.gallery.length > 1 ? <section id="portfolio" className="scroll-mt-7 border-t border-white/10 py-12 sm:py-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div><p className="text-xs uppercase tracking-[0.24em] text-white/50">Selected work</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Look closer.</h2></div><a href="https://instagram.com/groovybuilds" target="_blank" rel="noreferrer" className="text-sm text-white/70 transition hover:text-white">More on Instagram ↗</a>
+            <div><p className="text-xs uppercase tracking-[0.24em] text-white/50">{service.key === "ground-up" ? "Trade craftsmanship example" : "Selected work"}</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{service.key === "renders" ? "From concept to finished space." : service.key === "ground-up" ? "A closer look at our tile installation." : "Look closer."}</h2></div><a href="https://instagram.com/groovybuilds" target="_blank" rel="noreferrer" className="text-sm text-white/70 transition hover:text-white">More on Instagram ↗</a>
           </div>
           <div className="mt-7 grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {service.gallery.slice(1).map((item) => <figure key={item.src} className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.04]">
-              <Image src={item.src} alt={item.alt} width={item.width} height={item.height} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 47vw, 100vw" className="h-auto w-full" />
+              <div className="relative"><Image src={item.src} alt={item.alt} width={item.width} height={item.height} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 47vw, 100vw" className="h-auto w-full" />{item.kind === "render" ? <span className="absolute left-3 top-3 rounded-full bg-black/85 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-white">3D rendering</span> : service.key === "renders" ? <span className="absolute left-3 top-3 rounded-full bg-black/85 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-white">Completed photo</span> : service.key === "ground-up" ? <span className="absolute left-3 top-3 rounded-full bg-black/85 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-white">Trade craftsmanship</span> : null}</div>
               {item.caption ? <figcaption className="px-4 py-3 text-xs leading-5 text-white/65">{item.caption}</figcaption> : null}
             </figure>)}
           </div>

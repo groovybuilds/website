@@ -8,6 +8,7 @@ export type PortfolioPhoto = {
   width: number;
   height: number;
   caption?: string;
+  kind?: "render" | "photo";
 };
 
 export type ServicePortfolio = {
@@ -22,18 +23,43 @@ export type ServicePortfolio = {
   gallery: readonly PortfolioPhoto[];
 };
 
-const photo = (file: string, width: number, height: number, alt: string, caption: string): PortfolioPhoto => ({
-  src: `/portfolio/service/${file}.webp`, width, height, alt, caption,
+const photo = (file: string, width: number, height: number, alt: string, caption: string, kind: PortfolioPhoto["kind"] = "photo"): PortfolioPhoto => ({
+  src: `/portfolio/service/${file}.webp`, width, height, alt, caption, kind,
 });
 
+// Published Groovy Builds Instagram projects, sourced from authorized account downloads.
+// East Nashville primary bathroom: completed photo + corresponding preconstruction render.
+const eastBathVanity = photo("east-nashville-bath-finished-vanity", 1440, 1440, "Completed bathroom double vanity, arched mirrors, blue hexagonal floor tile, and brick chimney detail", "Completed Groovy Builds primary bathroom renovation in East Nashville — vanity and finish palette");
+const eastBathShower = photo("east-nashville-bath-finished-shower", 1440, 1440, "Completed glass shower with patterned wall tile, sloping ceiling, blue hexagonal floor and white cabinet", "Completed East Nashville primary bathroom — custom shower, storage and blue hexagonal tile");
+const eastBathInterior = photo("east-nashville-bath-shower-interior", 1440, 1440, "Tiled walk-in shower with a window and angled ceiling", "Completed East Nashville primary bathroom — shower tile and sloped ceiling detail");
+const eastBathNiche = photo("east-nashville-bath-tile-niche", 1440, 1440, "Veined elongated hexagonal tile surrounding a metal-trimmed built-in shower niche", "Completed East Nashville primary bathroom — precisely laid tile and niche");
+const eastVanityRender = photo("east-nashville-bath-vanity-render", 1194, 1194, "3D rendering of a proposed double vanity with arched mirrors, wood cabinetry, blue flooring and brick chimney detail", "Preconstruction 3D rendering (not a finished photograph) — East Nashville primary bathroom vanity", "render");
+const eastShowerRender = photo("east-nashville-bath-shower-render", 1194, 1194, "3D rendering of proposed shower tile, blue floor and white cabinet", "Preconstruction 3D rendering (not a finished photograph) — East Nashville primary bathroom shower", "render");
+
+// Sylvan Park: GB performed specialty tile work for Reformer Design Build.
+const sylvanKitchen = photo("sylvan-park-kitchen-backsplash", 699, 699, "Navy range hood and blue cabinets with gray tile backsplash around windows", "Sylvan Park kitchen backsplash tile by Groovy Builds for Reformer Design Build");
+const sylvanPattern = photo("sylvan-park-patterned-backsplash", 726, 726, "Gray and white patterned backsplash against dark cabinets and stone countertop", "Sylvan Park kitchen accent backsplash tile by Groovy Builds for Reformer Design Build");
+const sylvanPatio = photo("sylvan-park-covered-patio-slate", 1440, 1440, "Covered patio interior with dark slate wall tile, a wood ceiling, pale floor and stone fireplace", "Covered patio slate tile work by Groovy Builds for Reformer Design Build — Sylvan Park");
+
+// Dual backsplashes: GB + JCho Tile, BEC Innovations build, SE Design Co design.
+const dualKitchen = photo("dual-backsplash-finished-kitchen", 1440, 1440, "Kitchen with arched green tiled range alcove and textured gray-beige backsplash beneath wood shelving", "Dual backsplash tile work by Groovy Builds in collaboration with JCho Tile · Build: BEC Innovations · Design: SE Design Co");
+const dualGreen = photo("dual-backsplash-green-tile-range", 1440, 1440, "Deep green vertical tile backsplash set in an arched range alcove", "Green tile range backsplash · Groovy Builds + JCho Tile · Build: BEC Innovations · Design: SE Design Co");
+const dualStone = photo("dual-backsplash-stone-tile-detail", 1440, 1440, "Textured stone-look rectangular backsplash tiles beneath wood shelves and white countertops", "Textured secondary backsplash · Groovy Builds + JCho Tile · Build: BEC Innovations · Design: SE Design Co");
+const timberFrameWide = photo("mt-juliet-timber-frame-shower", 1440, 1440, "Primary shower with multi-format tile, tiled half wall, niche and wood timber-frame interior", "Mt. Juliet custom timber-frame home — primary shower tile installation by Groovy Builds, not whole-home construction");
+const timberFrameNiche = photo("mt-juliet-timber-frame-tile-niche", 1440, 1440, "Close view of angled tile layout, recessed niche and metallic mosaic in timber-frame primary shower", "Mt. Juliet timber-frame home — Groovy Builds specialty shower tile detail, not whole-home construction");
+const windowBench = photo("east-nashville-window-bench", 1080, 1080, "Wide double window above a custom built-in white bench with drawers", "East Nashville — wide replacement window and custom built-in window bench by Groovy Builds");
+
 const bathPhotos: readonly PortfolioPhoto[] = [
+  eastBathVanity,
+  eastBathShower,
+  eastBathNiche,
+  eastBathInterior,
   photo("charcoal-tile-shower", 1164, 1500, "Glass shower with charcoal wall tile, recessed niche and dark fixtures", "Dark tile, frameless glass and a sculpted niche"),
   photo("terracotta-bathroom", 1135, 1500, "Terracotta wall tile, a wood vanity and small white hexagonal floor tile", "Warm tile and wood tones"),
-  photo("blue-hexagonal-floor-bathroom", 1081, 1500, "Bathroom with blue hexagonal floor tile and a walk-in shower", "Pattern and color underfoot"),
   photo("green-tile-niche", 1030, 1500, "Recessed shower niche set within narrow vertical green tile", "The details: precisely aligned tile and niche"),
   photo("checkerboard-bathroom", 512, 768, "White freestanding bathtub beside a black-and-white checkerboard floor", "Classic checkerboard and a freestanding tub"),
   photo("stone-tile-shower", 1169, 1500, "Stone-look tiled shower with pebble floor and built-in niches", "Custom tile and integrated storage"),
-  photo("wood-and-stone-bathroom", 1167, 1500, "Wood-paneled bathroom with a tiled shower and soaking tub", "Wood, stone and a warm finish palette"),
+  timberFrameWide,
 ];
 
 export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
@@ -59,7 +85,7 @@ export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
       { title: "Layout & preconstruction", body: "Explore workflow, clearances, islands, storage, appliance locations and any proposed structural changes before locking in the scope." },
       { title: "Cabinetry & surfaces", body: "Coordinate cabinetry, hardware, countertops, backsplashes and flooring for a design that feels like one complete space." },
       { title: "Construction coordination", body: "Bring the design and trades together with a well-organized construction plan, material selections and project communication." },
-    ], gallery: [],
+    ], gallery: [dualKitchen, dualGreen, sylvanKitchen, sylvanPattern, dualStone],
   },
   {
     key: "additions", slug: "home-additions", label: "Additions",
@@ -83,7 +109,7 @@ export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
       { title: "Feasibility & scope", body: "Begin with the site, project goals, drawings, anticipated investment and the conditions that influence what can be built." },
       { title: "Preconstruction planning", body: "Coordinate design development, trade scopes, engineering and permit requirements before moving into construction." },
       { title: "Construction details", body: "Approach the building envelope, structure, systems and finishes as parts of a whole, with careful sequencing and communication." },
-    ], gallery: [],
+    ], gallery: [timberFrameWide, timberFrameNiche],
   },
   {
     key: "renders", slug: "3d-renders-and-design", label: "3D Renders + Design",
@@ -95,7 +121,7 @@ export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
       { title: "Measured space planning", body: "Start with the dimensions and existing conditions so layout options are grounded in the space, not an idealized room." },
       { title: "Materials & visual direction", body: "Explore cabinetry, fixtures, lighting and finishes in a way that helps communicate the intended design." },
       { title: "Visualize decisions", body: "Use 3D renderings to compare ideas, communicate scope and refine details before construction begins. Renderings are design visuals, not finished-project photographs." },
-    ], gallery: [],
+    ], gallery: [eastVanityRender, eastBathVanity, eastShowerRender, eastBathShower],
   },
   {
     key: "tile", slug: "other-services", label: "Tile & Other Services",
@@ -107,7 +133,7 @@ export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
       { title: "Specialty tile work", body: "Discuss shower tile, floor tile, backsplashes, natural stone and specialty layouts that need careful preparation and planning." },
       { title: "Interior improvements", body: "Explore residential remodel scopes such as cabinetry, trim, millwork and coordinated finish updates." },
       { title: "Project fit", body: "Send details, inspiration and the location through our project form so we can discuss the right approach for your scope." },
-    ], gallery: [bathPhotos[3], bathPhotos[5], bathPhotos[0]],
+    ], gallery: [eastBathNiche, sylvanPatio, dualGreen, sylvanPattern, windowBench, timberFrameNiche, ...bathPhotos.filter((item) => item.src.includes("green-tile-niche") || item.src.includes("stone-tile-shower"))],
   },
 ];
 
