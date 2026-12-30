@@ -24,7 +24,7 @@ export type ServicePortfolio = {
 };
 
 const photo = (file: string, width: number, height: number, alt: string, caption: string, kind: PortfolioPhoto["kind"] = "photo"): PortfolioPhoto => ({
-  src: `/portfolio/service/${file}.webp`, width, height, alt, caption, kind,
+  src: `/portfolio/service/${file.endsWith(".jpg") ? file : `${file}.webp`}`, width, height, alt, caption, kind,
 });
 
 // Published Groovy Builds Instagram projects, sourced from authorized account downloads.
@@ -44,6 +44,14 @@ const sylvanPatio = photo("sylvan-park-covered-patio-slate", 1440, 1440, "Covere
 const timberFrameWide = photo("mt-juliet-timber-frame-shower", 1440, 1440, "Primary shower with multi-format tile, tiled half wall, niche and wood timber-frame interior", "Mt. Juliet custom timber-frame home — primary shower tile installation by Groovy Builds, not whole-home construction");
 const timberFrameNiche = photo("mt-juliet-timber-frame-tile-niche", 1440, 1440, "Close view of angled tile layout, recessed niche and metallic mosaic in timber-frame primary shower", "Mt. Juliet timber-frame home — Groovy Builds specialty shower tile detail, not whole-home construction");
 const windowBench = photo("east-nashville-window-bench", 1080, 1080, "Wide double window above a custom built-in white bench with drawers", "East Nashville — wide replacement window and custom built-in window bench by Groovy Builds");
+
+// Original finished Cooper Lane project photography (Groovy Builds).
+const cooperKitchenPhotos: readonly PortfolioPhoto[] = [
+  photo("cooper-kitchen-overview.jpg", 1600, 1200, "Finished kitchen with warm wood cabinets, deep green lower cabinets and tile backsplash, dark countertops and pale floor tile", "Cooper Lane kitchen renovation by Groovy Builds — warm wood cabinetry, green finishes and large-format floor tile"),
+  photo("cooper-kitchen-pantry-sink.jpg", 1600, 1200, "Full-height wood pantry with drawers, green base cabinets, brass faucet and green pendant over the sink", "Cooper Lane kitchen — pantry storage, sink and window details"),
+  photo("cooper-kitchen-range-wall.jpg", 1143, 1440, "Kitchen range wall with wood upper cabinets, dark green square tile backsplash, brass cabinet hardware and green lower cabinets", "Cooper Lane kitchen — range wall and coordinated finishes"),
+  photo("cooper-kitchen-dining-arch.jpg", 1600, 1200, "Dining room with warm wood flooring and a wide arched opening into the renovated kitchen", "Cooper Lane kitchen — the arched opening connects the kitchen and dining room"),
+];
 
 const bathPhotos: readonly PortfolioPhoto[] = [
   eastBathVanity,
@@ -81,7 +89,7 @@ export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
       { title: "Layout & preconstruction", body: "Explore workflow, clearances, islands, storage, appliance locations and any proposed structural changes before locking in the scope." },
       { title: "Cabinetry & surfaces", body: "Coordinate cabinetry, hardware, countertops, backsplashes and flooring for a design that feels like one complete space." },
       { title: "Construction coordination", body: "Bring the design and trades together with a well-organized construction plan, material selections and project communication." },
-    ], gallery: [],
+    ], gallery: cooperKitchenPhotos,
   },
   {
     key: "additions", slug: "home-additions", label: "Additions",
