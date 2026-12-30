@@ -37,8 +37,16 @@ export default function ContactPage() {
           </p>
           <p className="mt-3 text-sm text-white/70">
             Serving Nashville, Franklin, Mt. Juliet, and Hendersonville.
-            Complete bathroom remodels start at $48,000. Other projects have a $40,000 minimum.
           </p>
+          <div className="mt-4 text-sm text-white/70">
+            <p className="font-medium text-white">Typical project investment</p>
+            <ul className="mt-2 space-y-1">
+              <li>Hall bathroom remodels: $30,000–$45,000</li>
+              <li>Primary bathroom remodels: $35,000+</li>
+              <li>Kitchen remodels: $45,000+</li>
+            </ul>
+            <p className="mt-2">These are planning ranges, not fixed quotes. Your project may fall outside these ranges depending on scope, selections, and existing conditions.</p>
+          </div>
         </div>
 
         <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md sm:p-5">
