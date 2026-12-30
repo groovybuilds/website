@@ -41,10 +41,6 @@ const sylvanKitchen = photo("sylvan-park-kitchen-backsplash", 699, 699, "Navy ra
 const sylvanPattern = photo("sylvan-park-patterned-backsplash", 726, 726, "Gray and white patterned backsplash against dark cabinets and stone countertop", "Sylvan Park kitchen accent backsplash tile by Groovy Builds for Reformer Design Build");
 const sylvanPatio = photo("sylvan-park-covered-patio-slate", 1440, 1440, "Covered patio interior with dark slate wall tile, a wood ceiling, pale floor and stone fireplace", "Covered patio slate tile work by Groovy Builds for Reformer Design Build — Sylvan Park");
 
-// Dual backsplashes: GB + JCho Tile, BEC Innovations build, SE Design Co design.
-const dualKitchen = photo("dual-backsplash-finished-kitchen", 1440, 1440, "Kitchen with arched green tiled range alcove and textured gray-beige backsplash beneath wood shelving", "Dual backsplash tile work by Groovy Builds in collaboration with JCho Tile · Build: BEC Innovations · Design: SE Design Co");
-const dualGreen = photo("dual-backsplash-green-tile-range", 1440, 1440, "Deep green vertical tile backsplash set in an arched range alcove", "Green tile range backsplash · Groovy Builds + JCho Tile · Build: BEC Innovations · Design: SE Design Co");
-const dualStone = photo("dual-backsplash-stone-tile-detail", 1440, 1440, "Textured stone-look rectangular backsplash tiles beneath wood shelves and white countertops", "Textured secondary backsplash · Groovy Builds + JCho Tile · Build: BEC Innovations · Design: SE Design Co");
 const timberFrameWide = photo("mt-juliet-timber-frame-shower", 1440, 1440, "Primary shower with multi-format tile, tiled half wall, niche and wood timber-frame interior", "Mt. Juliet custom timber-frame home — primary shower tile installation by Groovy Builds, not whole-home construction");
 const timberFrameNiche = photo("mt-juliet-timber-frame-tile-niche", 1440, 1440, "Close view of angled tile layout, recessed niche and metallic mosaic in timber-frame primary shower", "Mt. Juliet timber-frame home — Groovy Builds specialty shower tile detail, not whole-home construction");
 const windowBench = photo("east-nashville-window-bench", 1080, 1080, "Wide double window above a custom built-in white bench with drawers", "East Nashville — wide replacement window and custom built-in window bench by Groovy Builds");
@@ -85,7 +81,7 @@ export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
       { title: "Layout & preconstruction", body: "Explore workflow, clearances, islands, storage, appliance locations and any proposed structural changes before locking in the scope." },
       { title: "Cabinetry & surfaces", body: "Coordinate cabinetry, hardware, countertops, backsplashes and flooring for a design that feels like one complete space." },
       { title: "Construction coordination", body: "Bring the design and trades together with a well-organized construction plan, material selections and project communication." },
-    ], gallery: [dualKitchen, dualGreen, sylvanKitchen, sylvanPattern, dualStone],
+    ], gallery: [],
   },
   {
     key: "additions", slug: "home-additions", label: "Additions",
@@ -133,7 +129,7 @@ export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
       { title: "Specialty tile work", body: "Discuss shower tile, floor tile, backsplashes, natural stone and specialty layouts that need careful preparation and planning." },
       { title: "Interior improvements", body: "Explore residential remodel scopes such as cabinetry, trim, millwork and coordinated finish updates." },
       { title: "Project fit", body: "Send details, inspiration and the location through our project form so we can discuss the right approach for your scope." },
-    ], gallery: [eastBathNiche, sylvanPatio, dualGreen, sylvanPattern, windowBench, timberFrameNiche, ...bathPhotos.filter((item) => item.src.includes("green-tile-niche") || item.src.includes("stone-tile-shower"))],
+    ], gallery: [eastBathNiche, sylvanPatio, sylvanKitchen, sylvanPattern, windowBench, timberFrameNiche, ...bathPhotos.filter((item) => item.src.includes("green-tile-niche") || item.src.includes("stone-tile-shower"))],
   },
 ];
 
