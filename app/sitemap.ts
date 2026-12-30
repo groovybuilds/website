@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SERVICE_PORTFOLIOS } from "@/lib/service-portfolio";
 
 const siteUrl = "https://groovybuilds.com";
 
@@ -12,6 +13,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
+    ...SERVICE_PORTFOLIOS.map(({ slug }) => ({
+      url: `${siteUrl}/services/${slug}`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.85,
+    })),
     {
       url: `${siteUrl}/contact`,
       lastModified,

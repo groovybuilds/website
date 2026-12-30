@@ -4,6 +4,7 @@
 import BackgroundCrossfade from "@/components/BackgroundCrossfade";
 import Navbar from "@/components/Navbar";
 import Link from "next/link";
+import { serviceHref } from "@/lib/service-portfolio";
 import { useEffect, useState } from "react";
 
 type ServiceItem = {
@@ -122,7 +123,7 @@ export default function HomePage() {
           >
             Services{" "}
             <span className="ml-2 text-white/70 font-normal">
-              Tap to inquire →
+              Explore services →
             </span>
           </button>
         </div>
@@ -157,7 +158,7 @@ export default function HomePage() {
                   {SERVICES.map((item) => (
                     <Link
                       key={item.key}
-                      href={`/contact?service=${encodeURIComponent(item.key)}`}
+                      href={serviceHref(item.key)}
                       onClick={() => setServicesOpen(false)}
                       className="rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl px-4 py-4 shadow-[0_10px_28px_rgba(0,0,0,0.45)]"
                     >
@@ -168,7 +169,7 @@ export default function HomePage() {
                         {item.detail}
                       </p>
                       <p className="mt-2 text-[11px] text-white/55">
-                        Tap to inquire →
+                        View work & details →
                       </p>
                     </Link>
                   ))}
@@ -188,7 +189,7 @@ export default function HomePage() {
             {SERVICES.map((item) => (
               <Link
                 key={item.key}
-                href={`/contact?service=${encodeURIComponent(item.key)}`}
+                href={serviceHref(item.key)}
                 className="rounded-3xl border border-white/10 bg-white/[0.06] backdrop-blur-xl px-5 py-4 shadow-[0_12px_35px_rgba(0,0,0,0.45)]"
               >
                 <p className="text-sm font-semibold text-white">
