@@ -1,5 +1,6 @@
 /** Public, verified Groovy Builds portfolio. Keep photos local and use descriptive alt text.
- * Add new photos to public/portfolio/service/, and add an entry to the matching gallery.
+ * Add authorized new photos to public/portfolio/service/, then group only verified matching project images.
+ * List the cover first. Renders must be paired with actual photos of the same project when possible.
  * Only use images Groovy Builds is authorized to publish. Identify renders explicitly.
  */
 export type PortfolioPhoto = {
@@ -9,6 +10,21 @@ export type PortfolioPhoto = {
   height: number;
   caption?: string;
   kind?: "render" | "photo";
+  phase?: "pre-demo" | "during-construction" | "post-construction" | "design-render";
+};
+
+export type PortfolioProject = {
+  slug: string;
+  title: string;
+  /** Omit if the location is not confirmed. */
+  location?: string;
+  description: string;
+  /** Cover photo first; a project's images must be verified as the same work. */
+  photos: readonly PortfolioPhoto[];
+  /** Explicit matching views; never infer a pairing from similar styling. */
+  comparisons?: readonly { render: PortfolioPhoto; finished: PortfolioPhoto }[];
+  /** Pre-demo or in-progress photos, identified clearly and kept out of covers. */
+  beforePhotos?: readonly PortfolioPhoto[];
 };
 
 export type ServicePortfolio = {
@@ -21,6 +37,7 @@ export type ServicePortfolio = {
   intro: string;
   scope: readonly { title: string; body: string }[];
   gallery: readonly PortfolioPhoto[];
+  projects?: readonly PortfolioProject[];
 };
 
 const photo = (file: string, width: number, height: number, alt: string, caption: string, kind: PortfolioPhoto["kind"] = "photo"): PortfolioPhoto => ({
@@ -66,6 +83,89 @@ const bathPhotos: readonly PortfolioPhoto[] = [
   timberFrameWide,
 ];
 
+const eastBathProject: PortfolioProject = {
+  slug: "east-nashville-primary-bath",
+  title: "Primary Bathroom",
+  location: "East Nashville",
+  description: "A primary bathroom renovation with a double vanity, distinctive blue hexagonal floor tile, a glass shower and custom storage under a sloping ceiling.",
+  photos: [eastBathVanity, eastBathShower, eastBathNiche, eastBathInterior],
+};
+
+const cooperKitchenProject: PortfolioProject = {
+  slug: "cooper-lane",
+  title: "Cooper Lane",
+  location: "Nashville",
+  description: "A kitchen renovation with warm wood cabinetry, deep green finishes, integrated pantry storage and an arched opening into the dining room.",
+  photos: cooperKitchenPhotos,
+};
+
+const eastBathDesignProject: PortfolioProject = {
+  ...eastBathProject,
+  description: "A look at the design renderings alongside the finished primary bathroom: arched mirrors, warm wood, blue hexagonal floor tile and a custom shower.",
+  photos: [eastBathVanity, eastVanityRender, eastShowerRender, eastBathShower],
+  comparisons: [
+    {render: eastVanityRender, finished: eastBathVanity},
+    {render: eastShowerRender, finished: eastBathShower},
+  ],
+};
+
+// No full-home claim: these are photographs of the tile work, not the home's construction.
+const timberFrameTileProject: PortfolioProject = {
+  slug: "timber-frame-shower",
+  title: "Timber-Frame Shower",
+  location: "Mt. Juliet",
+  description: "Specialty primary-shower tile installation by Groovy Builds within a custom timber-frame home. Groovy Builds did not build the entire home.",
+  photos: [timberFrameWide, timberFrameNiche],
+};
+
+// Published November 21, 2023, carousel: matching completed photos, design views and pre-demo.
+const ribbonBathOverview = photo("ribbon-bath-overview", 1440, 1440, "Finished bathroom with maple ribbon tile walls, window, bathtub, wood vanity and small blue penny-round floor tile", "Maple ribbon tile, a bright window and a blue penny-round floor anchor the finished bathroom.");
+const ribbonBathVanity = photo("ribbon-bath-vanity", 1440, 1440, "Wood custom vanity with vessel sink, floating shelves, blue penny-round tile and wood-look wall tile", "Custom vanity, vessel sink and floating shelving.");
+const ribbonBathNiche = photo("ribbon-bath-niche", 1440, 1440, "Recessed blue penny-tile niche inset into vertical wood-look tile above bathtub", "Precisely mitered niche detail in the tiled tub surround.");
+const ribbonBathLaundry = photo("ribbon-bath-laundry-doors", 1440, 1440, "Wood laundry closet doors across from the tiled bathroom", "Wood doors conceal the laundry closet within the bathroom.");
+const ribbonBathLaundryShelves = photo("ribbon-bath-laundry-shelves", 1440, 1440, "Completed laundry closet with wood-look tiled shelving above washer and dryer", "Finished floating shelving above the laundry appliances.");
+const ribbonBathVanityRender = photo("ribbon-bath-vanity-render", 1440, 1440, "3D design drawing showing planned custom vanity, floating shelves and penny tile floor", "Design study for the custom vanity, vessel sink and shelves.", "render");
+const ribbonBathTubRender = photo("ribbon-bath-tub-render", 1440, 1440, "3D design drawing showing bathtub, tiled wall and adjacent laundry closet", "Design study for the tub, niche and adjacent laundry closet.", "render");
+const ribbonBathBeforeLaundry = {...photo("ribbon-bath-pre-demo-laundry", 1440, 1440, "Original laundry closet with wire shelving and bifold doors", "Original laundry closet with wire shelving and folding doors."), phase: "pre-demo" as const};
+const ribbonBathBeforeMain = {...photo("ribbon-bath-pre-demo-bath", 1020, 1440, "Original bathroom vanity, tub shower partition and painted walls", "Original tub and vanity arrangement before renovation."), phase: "pre-demo" as const};
+const ribbonBathProject: PortfolioProject = {
+  slug: "ribbon-tile-bathroom",
+  title: "Ribbon Tile Bathroom",
+  location: "East Nashville",
+  description: "This bathroom and laundry closet renovation brings together maple ribbon tile, blue penny-round tile, a custom wood vanity, integrated niches and floating shelves.",
+  photos: [ribbonBathOverview, ribbonBathVanity, ribbonBathNiche, ribbonBathLaundry, ribbonBathLaundryShelves],
+  beforePhotos: [ribbonBathBeforeMain, ribbonBathBeforeLaundry],
+};
+const ribbonBathDesignProject: PortfolioProject = {
+  ...ribbonBathProject,
+  description: "Original design renderings and finished photographs show how the custom vanity, wood-look tile, penny-round flooring, tub surround and laundry closet came together.",
+  photos: [ribbonBathOverview, ribbonBathNiche, ribbonBathLaundry, ribbonBathLaundryShelves],
+  comparisons: [
+    {render: ribbonBathVanityRender, finished: ribbonBathVanity},
+    {render: ribbonBathTubRender, finished: ribbonBathOverview},
+  ],
+};
+
+// Published September 3, 2024, Groovy Builds carousel: basement bathroom + laundry.
+const basementBathOverview = photo("basement-bath-overview", 1440, 1440, "Completed basement bathroom with midcentury wood double vanity, mirror, blue tiled walls and custom curbless shower", "Finished vanity and shower, with blue tile and a hexagonal mosaic floor.");
+const basementBathShower = photo("basement-bath-shower", 1440, 1440, "Curbless walk-in shower with vertical blue tile, glass screen, dark shower fittings and long bench", "5 × 5-foot curbless shower with a full-length bench and niche.");
+const basementBathBench = photo("basement-bath-bench", 1440, 1440, "Long blue tiled shower bench beside hand shower", "Full-length tiled bench and shower fixtures.");
+const basementBathNiche = photo("basement-bath-niche", 1440, 1440, "Long recessed tiled storage niche in a blue walk-in shower", "Continuous recessed niche with carefully aligned tile.");
+const basementBathFloor = photo("basement-bath-curbless-floor", 1440, 1440, "Hexagonal shower floor mosaic and square drain beside a blue tiled bench", "Curbless entry, hexagonal mosaic floor and drain.");
+const basementBathShelving = photo("basement-bath-shelving", 1440, 1440, "White toilet beside built-in wooden shelves within a dark blue alcove", "Built-in shelves maximize the available storage beside the toilet.");
+const basementBathPocketDoor = photo("basement-bath-pocket-door", 1440, 1440, "Warm wood pocket door beside a wood vanity, against blue painted walls", "Wood pocket door provides access to the adjacent laundry.");
+const basementBathLaundry = photo("basement-bath-laundry", 1440, 1440, "Finished laundry with stacked appliances, hexagonal floor tile and blue-trimmed entry", "Laundry closet with hexagonal floor tile and stacked appliances.");
+const basementBathBeforeInsulation = {...photo("basement-bath-pre-demo-insulation", 1440, 1440, "Unfinished basement walls with exposed framing and insulation before remodeling", "The unfinished basement with original framing and insulation."), phase:"pre-demo" as const};
+const basementBathBeforeLaundry = {...photo("basement-bath-pre-demo-laundry", 1440, 1440, "Original basement laundry area with exposed framing and concrete floor", "Original laundry and utility space before construction."), phase:"pre-demo" as const};
+
+const basementBathProject: PortfolioProject = {
+  slug: "basement-bath-laundry",
+  title: "Basement Bath & Laundry",
+  description: "An unfinished basement transformed into a bathroom with a spacious 5 × 5-foot curbless shower, full-length bench and niche, hexagonal mosaic flooring and a laundry closet with pocket-door access.",
+  photos: [basementBathOverview, basementBathShower, basementBathBench, basementBathNiche, basementBathFloor, basementBathShelving, basementBathPocketDoor, basementBathLaundry],
+  beforePhotos: [basementBathBeforeInsulation, basementBathBeforeLaundry],
+};
+
 export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
   {
     key: "bathrooms", slug: "bathroom-renovation", label: "Bathrooms",
@@ -77,7 +177,7 @@ export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
       { title: "Layout & function", body: "Make the most of the room, with attention to circulation, storage, lighting, plumbing and the way each fixture is used." },
       { title: "Custom tile & showers", body: "Plan tile layouts, shower niches, benches, waterproofing and glass so the details work together, inside and out." },
       { title: "Finish selections", body: "Coordinate tile, cabinetry, countertops, fixtures and lighting into a cohesive design before construction." },
-    ], gallery: bathPhotos,
+    ], gallery: bathPhotos, projects: [eastBathProject, ribbonBathProject, basementBathProject],
   },
   {
     key: "kitchens", slug: "kitchen-renovation", label: "Kitchens",
@@ -89,7 +189,7 @@ export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
       { title: "Layout & preconstruction", body: "Explore workflow, clearances, islands, storage, appliance locations and any proposed structural changes before locking in the scope." },
       { title: "Cabinetry & surfaces", body: "Coordinate cabinetry, hardware, countertops, backsplashes and flooring for a design that feels like one complete space." },
       { title: "Construction coordination", body: "Bring the design and trades together with a well-organized construction plan, material selections and project communication." },
-    ], gallery: cooperKitchenPhotos,
+    ], gallery: cooperKitchenPhotos, projects: [cooperKitchenProject],
   },
   {
     key: "additions", slug: "home-additions", label: "Additions",
@@ -113,7 +213,7 @@ export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
       { title: "Feasibility & scope", body: "Begin with the site, project goals, drawings, anticipated investment and the conditions that influence what can be built." },
       { title: "Preconstruction planning", body: "Coordinate design development, trade scopes, engineering and permit requirements before moving into construction." },
       { title: "Construction details", body: "Approach the building envelope, structure, systems and finishes as parts of a whole, with careful sequencing and communication." },
-    ], gallery: [timberFrameWide, timberFrameNiche],
+    ], gallery: [timberFrameWide, timberFrameNiche], projects: [timberFrameTileProject],
   },
   {
     key: "renders", slug: "3d-renders-and-design", label: "3D Renders + Design",
@@ -125,7 +225,7 @@ export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
       { title: "Measured space planning", body: "Start with the dimensions and existing conditions so layout options are grounded in the space, not an idealized room." },
       { title: "Materials & visual direction", body: "Explore cabinetry, fixtures, lighting and finishes in a way that helps communicate the intended design." },
       { title: "Visualize decisions", body: "Use 3D renderings to compare ideas, communicate scope and refine details before construction begins. Renderings are design visuals, not finished-project photographs." },
-    ], gallery: [eastVanityRender, eastBathVanity, eastShowerRender, eastBathShower],
+    ], gallery: [eastVanityRender, eastBathVanity, eastShowerRender, eastBathShower], projects: [eastBathDesignProject, ribbonBathDesignProject],
   },
   {
     key: "tile", slug: "other-services", label: "Tile & Other Services",
@@ -143,6 +243,30 @@ export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
 
 export function getServiceBySlug(slug: string) {
   return SERVICE_PORTFOLIOS.find((service) => service.slug === slug);
+}
+
+export function projectHref(serviceSlug: string, projectSlug: string) {
+  return `/services/${serviceSlug}/${projectSlug}`;
+}
+
+export function projectTitle(project: PortfolioProject) {
+  return project.location ? `${project.title} | ${project.location}` : project.title;
+}
+
+export function getServiceProject(serviceSlug: string, projectSlug: string) {
+  const service = getServiceBySlug(serviceSlug);
+  const project = service?.projects?.find((item) => item.slug === projectSlug);
+  return service && project ? { service, project } : undefined;
+}
+
+// Preserve previously published material when we cannot assign it to a named project.
+export function getUngroupedPhotos(service: ServicePortfolio) {
+  const assigned = new Set((service.projects ?? []).flatMap((project) => [
+    ...project.photos,
+    ...(project.beforePhotos ?? []),
+    ...(project.comparisons ?? []).flatMap(({render, finished}) => [render, finished]),
+  ]).map((item) => item.src));
+  return service.gallery.filter((item) => !assigned.has(item.src));
 }
 
 export function serviceHref(key: string) {
