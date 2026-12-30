@@ -114,7 +114,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 <div className="flex items-start justify-between gap-4 px-5 py-4">
                   <div>
                     <h3 className="text-base font-semibold tracking-tight sm:text-lg">{projectTitle(project)}</h3>
-                    <p className="mt-2 text-xs text-white/60">{service.key === "ground-up" ? "Specialty tile work · " : ""}View {project.comparisons?.length ? "render & completed photos" : "project gallery"}</p>
+                    <p className="mt-2 text-xs text-white/60">{project.scopeNote ? `${project.scopeNote} · ` : ""}View {project.comparisons?.length ? "render & completed photos" : "project gallery"}</p>
                   </div>
                   <span className="mt-0.5 text-xl leading-none text-white/60 transition group-hover:text-white" aria-hidden="true">↗</span>
                 </div>

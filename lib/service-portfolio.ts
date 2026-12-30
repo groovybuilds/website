@@ -19,6 +19,8 @@ export type PortfolioProject = {
   /** Omit if the location is not confirmed. */
   location?: string;
   description: string;
+  /** Brief attribution/scope to show on the card as well as the project page. */
+  scopeNote?: string;
   /** Cover photo first; a project's images must be verified as the same work. */
   photos: readonly PortfolioPhoto[];
   /** Explicit matching views; never infer a pairing from similar styling. */
@@ -83,12 +85,18 @@ const bathPhotos: readonly PortfolioPhoto[] = [
   timberFrameWide,
 ];
 
+const eastBathWindow = photo("east-nashville-bath-shower-window",1440,1440,"Shower fixture beside a natural-light window within textured stone-look shower tile","Window, shower fixture and detailed tile layout.");
+const eastBathBeforeVanity = {...photo("east-nashville-bath-pre-demo-vanity",790,710,"Original twin freestanding vanity cabinets and tiled floor","Original paired vanities before the renovation."),phase:"pre-demo" as const};
+const eastBathBeforeTub = {...photo("east-nashville-bath-pre-demo-tub",1440,1440,"Original bathtub and shower curtain beneath the sloping ceiling","The original bathtub and shower layout."),phase:"pre-demo" as const};
+const eastBathBeforeToilet = {...photo("east-nashville-bath-pre-demo-toilet",1440,1440,"Original toilet area and bathroom door beneath a sloping ceiling","Original toilet area and existing roofline."),phase:"pre-demo" as const};
+
 const eastBathProject: PortfolioProject = {
   slug: "east-nashville-primary-bath",
   title: "Primary Bathroom",
   location: "East Nashville",
   description: "A primary bathroom renovation with a double vanity, distinctive blue hexagonal floor tile, a glass shower and custom storage under a sloping ceiling.",
-  photos: [eastBathVanity, eastBathShower, eastBathNiche, eastBathInterior],
+  photos: [eastBathVanity, eastBathShower, eastBathNiche, eastBathInterior, eastBathWindow],
+  beforePhotos: [eastBathBeforeVanity, eastBathBeforeTub, eastBathBeforeToilet],
 };
 
 const cooperKitchenProject: PortfolioProject = {
@@ -102,7 +110,7 @@ const cooperKitchenProject: PortfolioProject = {
 const eastBathDesignProject: PortfolioProject = {
   ...eastBathProject,
   description: "A look at the design renderings alongside the finished primary bathroom: arched mirrors, warm wood, blue hexagonal floor tile and a custom shower.",
-  photos: [eastBathVanity, eastVanityRender, eastShowerRender, eastBathShower],
+  photos: [eastBathVanity, eastVanityRender, eastShowerRender, eastBathShower, eastBathNiche, eastBathInterior, eastBathWindow],
   comparisons: [
     {render: eastVanityRender, finished: eastBathVanity},
     {render: eastShowerRender, finished: eastBathShower},
@@ -115,6 +123,7 @@ const timberFrameTileProject: PortfolioProject = {
   title: "Timber-Frame Shower",
   location: "Mt. Juliet",
   description: "Specialty primary-shower tile installation by Groovy Builds within a custom timber-frame home. Groovy Builds did not build the entire home.",
+  scopeNote: "Specialty tile installation",
   photos: [timberFrameWide, timberFrameNiche],
 };
 
@@ -161,9 +170,93 @@ const basementBathBeforeLaundry = {...photo("basement-bath-pre-demo-laundry", 14
 const basementBathProject: PortfolioProject = {
   slug: "basement-bath-laundry",
   title: "Basement Bath & Laundry",
+  location: "East Nashville, Nashville",
   description: "An unfinished basement transformed into a bathroom with a spacious 5 × 5-foot curbless shower, full-length bench and niche, hexagonal mosaic flooring and a laundry closet with pocket-door access.",
   photos: [basementBathOverview, basementBathShower, basementBathBench, basementBathNiche, basementBathFloor, basementBathShelving, basementBathPocketDoor, basementBathLaundry],
   beforePhotos: [basementBathBeforeInsulation, basementBathBeforeLaundry],
+};
+
+const basementVanityRender = photo("basement-bath-vanity-render",671,671,"3D rendering of planned midcentury vanity and adjacent glass shower with blue walls","Vanity and shower design visualization.","render");
+const basementShowerRender = photo("basement-bath-shower-render",671,671,"3D rendering of the planned glass shower and adjacent toilet","Design visualization for the bathroom layout and shower enclosure.","render");
+const basementBenchRender = photo("basement-bath-bench-render",671,671,"3D rendering of blue tiled shower bench, niche and brass fixtures","Design rendering of the tiled bench and shower storage.","render");
+const basementLaundryRender = photo("basement-bath-laundry-render",671,671,"3D rendering of the wood pocket doorway into the laundry","Design visualization for the laundry doorway.","render");
+const basementBathDesignProject: PortfolioProject = {
+  ...basementBathProject,
+  description: "A true-to-scale design exploration alongside completed photographs of the basement bathroom and laundry, showing how the shower, vanity, storage and circulation developed from plan to build.",
+  comparisons: [
+    {render:basementVanityRender,finished:basementBathOverview},
+    {render:basementShowerRender,finished:basementBathShower},
+    {render:basementBenchRender,finished:basementBathBench},
+    {render:basementLaundryRender,finished:basementBathPocketDoor},
+  ],
+};
+
+// Published Groovy Builds bathroom project: a partial shower repair and finish update.
+const mossRoseProject: PortfolioProject = {
+  slug: "moss-rose",
+  title: "Moss Rose",
+  location: "East Nashville, Nashville",
+  scopeNote: "Partial shower and bathroom update",
+  description: "A partial bathroom renovation focused on repairing the shower, installing a heated floor, updating the recessed niche finish and refreshing the vanity.",
+  photos: [
+    photo("moss-rose-bathroom-overview",1440,1440,"Finished Moss Rose bathroom with white vanity, white subway tile and dark stone-look tile floor","Finished bathroom with a refreshed vanity, niche and heated floor."),
+    photo("moss-rose-shower",1440,1440,"Finished shower with white subway wall tile, dark tile floor, black trim and lined recessed niche","Shower repair and coordinated floor and niche finishes."),
+    photo("moss-rose-floor-detail",1440,1440,"Dark stone-look floor tile laid in an offset rectangular pattern","Completed floor tile and layout detail."),
+  ],
+  beforePhotos: [
+    {...photo("moss-rose-pre-demo",1334,1440,"Original glass shower and white hexagonal mosaic floor with black threshold","Original shower floor and threshold."),phase:"pre-demo"},
+    {...photo("moss-rose-shower-demolition",480,480,"Demolition of the shower threshold and white hexagonal mosaic floor","Shower and floor demolition in progress."),phase:"during-construction"},
+    {...photo("moss-rose-floor-installation",480,480,"Dark rectangular floor tiles during installation with yellow tile leveling clips","New floor tile installation in progress."),phase:"during-construction"},
+  ],
+};
+
+const electricAvenueProject: PortfolioProject = {
+  slug: "electric-avenue",
+  title: "Electric Avenue",
+  location: "Nashville",
+  description: "A Japanese-inspired hall bathroom with a custom Tansu-inspired vanity, brass basin, striking lava stone tub and shower surround, and a detailed fish, leaf and pebble mosaic floor.",
+  photos: [
+    photo("electric-avenue-bathroom-overview",1440,1440,"Japanese-inspired bathroom with deep blue glazed tile around a tub, brass fixtures and brass vessel sink","Finished hall bathroom with a deep blue and brass finish palette."),
+    photo("electric-avenue-lava-stone-surround",1440,1440,"Blue lava stone shower surround and brass shower hardware","Lava stone tile and recessed niche at the tub shower."),
+    photo("electric-avenue-custom-vanity",1440,1440,"Custom dark wood Tansu-inspired vanity with brass vessel basin and arched mirror","Custom Tansu-inspired vanity, brass basin and coordinated lighting."),
+    photo("electric-avenue-mosaic-floor",1440,1440,"Intricate pebble mosaic floor with fish and leaf inlay","Hand-detailed fish, leaf and pebble floor inlay."),
+  ],
+  beforePhotos: [
+    {...photo("electric-avenue-pre-demo",1440,1440,"Original hall bathroom with pedestal sink, white tub surround and penny tile floor","Original bath layout with pedestal sink and tub."),phase:"pre-demo"},
+  ],
+};
+
+const whiteHouseProject: PortfolioProject = {
+  slug: "white-house",
+  title: "White House",
+  location: "Tennessee",
+  description: "A tub-to-shower conversion with dark teal tile, custom stone mosaic niche and shower floor, clear frameless glass and a lighter finish palette around the vanity.",
+  photos: [
+    photo("white-house-bathroom-overview",1440,1440,"Renovated bathroom with light wood vanity, gray walls and a glass shower shown in the vanity mirror","Completed bathroom, with a light wood vanity and deep teal shower tile."),
+    photo("white-house-shower-glass",1440,1440,"Dark teal tiled walk-in shower with frameless glass and stone mosaic floor","Frameless shower glass and distinctive dark teal tile."),
+    photo("white-house-shower-niche",1440,1440,"Shower wall with a recessed stone mosaic niche and shower fixture","Custom stone mosaic niche coordinated with the shower tile."),
+    photo("white-house-shower-floor",1440,1440,"Stone hexagonal mosaic shower floor and drain","Stone mosaic shower floor detail."),
+  ],
+  beforePhotos: [
+    {...photo("white-house-pre-demo-tub",1440,1440,"Original tub surround and yellow bathroom walls","Original tub and shower curtain before the conversion."),phase:"pre-demo"},
+    {...photo("white-house-pre-demo-vanity",1440,1440,"Original vanity and yellow-painted hall bathroom","Original vanity and room layout before the renovation."),phase:"pre-demo"},
+  ],
+};
+
+const sylvanPatioProject: PortfolioProject = {
+  slug: "sylvan-park-covered-patio",
+  title: "Sylvan Park",
+  location: "Nashville",
+  scopeNote: "Tile work for Reformer Design Build",
+  description: "Covered patio addition constructed by Reformer Design Build. Groovy Builds installed the slate wall tile and porcelain floor tile, with a warm wood ceiling and stone fireplace as part of the finished space.",
+  photos: [
+    sylvanPatio,
+    photo("sylvan-park-patio-wall-floor",990,990,"Dark slate wall tile and pale large-format porcelain patio floor near glass doors","Completed slate wall and porcelain floor tile by Groovy Builds for Reformer Design Build."),
+    photo("sylvan-park-patio-ceiling-fireplace",990,990,"Finished slate wall tile, wood ceiling and stone fireplace in covered patio","Tile work within the covered patio constructed by Reformer Design Build."),
+  ],
+  beforePhotos: [
+    {...photo("sylvan-park-patio-in-progress",392,480,"Substrate panels on the patio wall before slate tile installation","Patio wall preparation during construction."),phase:"during-construction"},
+  ],
 };
 
 export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
@@ -177,7 +270,7 @@ export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
       { title: "Layout & function", body: "Make the most of the room, with attention to circulation, storage, lighting, plumbing and the way each fixture is used." },
       { title: "Custom tile & showers", body: "Plan tile layouts, shower niches, benches, waterproofing and glass so the details work together, inside and out." },
       { title: "Finish selections", body: "Coordinate tile, cabinetry, countertops, fixtures and lighting into a cohesive design before construction." },
-    ], gallery: bathPhotos, projects: [eastBathProject, ribbonBathProject, basementBathProject],
+    ], gallery: bathPhotos, projects: [electricAvenueProject, eastBathProject, ribbonBathProject, basementBathProject, whiteHouseProject, mossRoseProject],
   },
   {
     key: "kitchens", slug: "kitchen-renovation", label: "Kitchens",
@@ -201,7 +294,7 @@ export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
       { title: "Existing home & site", body: "Review the layout, property access, structural connections and the physical constraints that shape a feasible addition." },
       { title: "Design & approvals", body: "Coordinate the planning and design considerations, including engineering, permits and inspections where required." },
       { title: "Integrated construction", body: "Plan structural work, exterior connections, utilities and interior finishes as one coordinated project." },
-    ], gallery: [],
+    ], gallery: [], projects: [sylvanPatioProject],
   },
   {
     key: "ground-up", slug: "custom-home-construction", label: "Ground Up Construction",
@@ -225,7 +318,7 @@ export const SERVICE_PORTFOLIOS: readonly ServicePortfolio[] = [
       { title: "Measured space planning", body: "Start with the dimensions and existing conditions so layout options are grounded in the space, not an idealized room." },
       { title: "Materials & visual direction", body: "Explore cabinetry, fixtures, lighting and finishes in a way that helps communicate the intended design." },
       { title: "Visualize decisions", body: "Use 3D renderings to compare ideas, communicate scope and refine details before construction begins. Renderings are design visuals, not finished-project photographs." },
-    ], gallery: [eastVanityRender, eastBathVanity, eastShowerRender, eastBathShower], projects: [eastBathDesignProject, ribbonBathDesignProject],
+    ], gallery: [eastVanityRender, eastBathVanity, eastShowerRender, eastBathShower], projects: [eastBathDesignProject, ribbonBathDesignProject, basementBathDesignProject],
   },
   {
     key: "tile", slug: "other-services", label: "Tile & Other Services",
