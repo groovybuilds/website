@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import JobTreadForm from "@/components/JobTreadForm";
 
 export const metadata: Metadata = {
@@ -46,6 +47,7 @@ export default function ContactPage() {
               <li>Kitchen remodels: $45,000+</li>
             </ul>
             <p className="mt-2">These are planning ranges, not fixed quotes. Your project may fall outside these ranges depending on scope, selections, and existing conditions.</p>
+            <Link href="/remodel-calculator" className="mt-4 inline-flex rounded-full border border-white/25 bg-white/[0.06] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Plan your remodel budget →</Link>
           </div>
         </div>
 
