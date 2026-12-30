@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   defaultSelection, estimateBudget, formatPlanningRange, inquiryHref, projectFromQuery,
-  PROJECT_TYPES, PRICING_MODEL, selectionSummary,
+  PROJECT_TYPES, PROJECTS, PRICING_MODEL, selectionSummary,
 } from "../lib/remodel-budget.ts";
 
 test("only currently approved public references are offered for unmodified straightforward selections", () => {
@@ -29,12 +29,29 @@ test("compact rooms don't generate fake proportional savings", () => {
 test("uncalibrated add-ons require consultation and a public reference is not presented as their customized estimate", () => {
   for (const project of PROJECT_TYPES) {
     for (const extra of [{ size: "large" }, { layout: "moderate" }, { finish: "premium" }, { complexity: "features" }]) {
+      if (project === "kitchen" && extra.finish === "premium") continue;
       const result = estimateBudget({ ...defaultSelection(project), ...extra });
       assert.equal(result.kind, "consultation");
       assert.equal(result.estimate, null);
       assert.deepEqual(result.reference, PRICING_MODEL[project].reference);
       assert.ok(result.reasons.length > 0);
     }
+  }
+});
+
+test("hall bath size bands reflect actual typical footprint", () => {
+  assert.deepEqual(PROJECTS["hall-bath"].sizes, ["Under 40 sq ft", "40–60 sq ft", "Over 60 sq ft"]);
+});
+
+test("premium kitchen anchor only applies to typical-size, same-layout full scope without specialty additions", () => {
+  const premium = { ...defaultSelection("kitchen"), finish: "premium" };
+  const result = estimateBudget(premium);
+  assert.equal(result.kind, "starting-point");
+  assert.deepEqual(result.estimate, { low: 55000, high: null });
+  assert.deepEqual(result.reference, { low: 45000, high: null });
+  assert.equal(formatPlanningRange(result.estimate), "$55,000+");
+  for (const extra of [{ size: "compact" }, { size: "large" }, { size: "unsure" }, { layout: "moderate" }, { layout: "major" }, { scope: "selective" }, { scope: "unsure" }, { finish: "custom" }, { complexity: "features" }, { complexity: "conditions" }]) {
+    assert.equal(estimateBudget({ ...premium, ...extra }).kind, "consultation");
   }
 });
 

@@ -28,6 +28,8 @@ export type ProjectPricing = {
   /** Optional broader planning ranges, only populate after Kyle approves them. */
   standardTier?: PlanningRange;
   complexTier?: PlanningRange;
+  /** Specific anchor for a typical-size, same-layout premium full remodel without specialty features. */
+  typicalPremiumAnchor?: PlanningRange;
   size: Factor<"compact" | "typical" | "large">;
   layout: Factor<"same" | "moderate">;
   finish: Factor<"quality" | "premium">;
@@ -46,7 +48,7 @@ const referenceFactors = {
 export const PRICING_MODEL: PricingModel = {
   "hall-bath": { reference: { low: 30000, high: 45000 }, ...referenceFactors },
   "primary-bath": { reference: { low: 35000, high: null }, ...referenceFactors },
-  kitchen: { reference: { low: 45000, high: null }, ...referenceFactors },
+  kitchen: { reference: { low: 45000, high: null }, ...referenceFactors, typicalPremiumAnchor: { low: 55000, high: null } },
 };
 
 export const PROJECTS: Record<ProjectType, { label: string; detail: string; service: "bathrooms" | "kitchens"; path: string; sizes: [string, string, string] }> = {
@@ -55,7 +57,7 @@ export const PROJECTS: Record<ProjectType, { label: string; detail: string; serv
     detail: "Shared, guest or secondary bath",
     service: "bathrooms",
     path: "/services/bathroom-renovation",
-    sizes: ["Under 50 sq ft", "50–80 sq ft", "Over 80 sq ft"],
+    sizes: ["Under 40 sq ft", "40–60 sq ft", "Over 60 sq ft"],
   },
   "primary-bath": {
     label: "Primary bathroom",
@@ -130,6 +132,14 @@ export function estimateBudget(selection: Selection, model: PricingModel = PRICI
   if (selection.finish === "custom") reasons.push("Bespoke cabinetry, specialty materials or custom fabrication need project-specific selections and pricing.");
   if (selection.complexity === "conditions") reasons.push("Unknown conditions such as moisture damage, structural issues or outdated systems must be evaluated before pricing.");
   if (reasons.length) return { kind: "consultation", reference, estimate: null, reasons };
+
+  // This is a narrowly calibrated starting point, not a universal premium surcharge.
+  if (selection.size === "typical" && selection.layout === "same" &&
+      selection.finish === "premium" && selection.complexity === "none" &&
+      pricing.typicalPremiumAnchor && validRange(pricing.typicalPremiumAnchor)) {
+    const estimate = { ...pricing.typicalPremiumAnchor };
+    return { kind: estimate.high === null ? "starting-point" : "range", reference, estimate, reasons };
+  }
 
   // A confirmed complex tier is used once, never compounded with size/finish/layout surcharges.
   const isComplex = selection.size === "large" || selection.layout === "moderate" ||

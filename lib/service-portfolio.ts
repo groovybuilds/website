@@ -170,7 +170,7 @@ const basementBathBeforeLaundry = {...photo("basement-bath-pre-demo-laundry", 14
 const basementBathProject: PortfolioProject = {
   slug: "basement-bath-laundry",
   title: "Basement Bath & Laundry",
-  location: "East Nashville, Nashville",
+  location: "East Nashville",
   description: "An unfinished basement transformed into a bathroom with a spacious 5 × 5-foot curbless shower, full-length bench and niche, hexagonal mosaic flooring and a laundry closet with pocket-door access.",
   photos: [basementBathOverview, basementBathShower, basementBathBench, basementBathNiche, basementBathFloor, basementBathShelving, basementBathPocketDoor, basementBathLaundry],
   beforePhotos: [basementBathBeforeInsulation, basementBathBeforeLaundry],
@@ -195,7 +195,7 @@ const basementBathDesignProject: PortfolioProject = {
 const mossRoseProject: PortfolioProject = {
   slug: "moss-rose",
   title: "Moss Rose",
-  location: "East Nashville, Nashville",
+  location: "East Nashville",
   scopeNote: "Partial shower and bathroom update",
   description: "A partial bathroom renovation focused on repairing the shower, installing a heated floor, updating the recessed niche finish and refreshing the vanity.",
   photos: [
