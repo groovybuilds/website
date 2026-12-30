@@ -80,6 +80,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
             {service.key === "ground-up" && leadImage ? <p className="mt-5 max-w-xl rounded-xl border border-white/15 bg-white/[0.04] p-4 text-sm leading-6 text-white/75"><strong className="text-white/95">Trade craftsmanship example:</strong> These photos feature our primary-shower tile installation within a custom timber-frame home in Mt. Juliet, not a whole-home build by Groovy Builds.</p> : null}
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href={href} className="rounded-full bg-[#f4f0e8] px-6 py-3 text-sm font-semibold text-black transition hover:bg-white">Tell us about your project →</Link>
+              {(service.key === "bathrooms" || service.key === "kitchens") ? <Link href={`/remodel-calculator?project=${service.key === "kitchens" ? "kitchen" : "hall-bath"}`} className="rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white/85 transition hover:border-white/35 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Plan your remodel budget →</Link> : null}
               {(leadImage || hasProjects) ? <a href="#portfolio" className="rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white/85 transition hover:border-white/35">{service.key === "ground-up" ? "View trade detail ↓" : "View the work ↓"}</a> : null}
             </div>
             <p className="mt-8 text-xs leading-5 tracking-wide text-white/45">{AREA}</p>

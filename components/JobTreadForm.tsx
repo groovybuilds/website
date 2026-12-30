@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 const remodelTypes = [
   "Full Remodel",
@@ -32,7 +32,19 @@ const leadSources = [
 ];
 
 export default function JobTreadForm() {
+  const formRef = useRef<HTMLFormElement>(null);
+
   useEffect(() => {
+    // Existing service links may preselect only the corresponding remodel type.
+    // Do not send or submit any details; the visitor has to complete the inquiry.
+    const service = new URLSearchParams(window.location.search).get("service");
+    const selectedType = service === "bathrooms" ? "Bathroom" : service === "kitchens" ? "Kitchen" : null;
+    if (selectedType) {
+      for (const input of formRef.current?.querySelectorAll<HTMLInputElement>('input[type="checkbox"][name="job.custom.22PX3XQN7XzQ"]') ?? []) {
+        if (input.value === selectedType) input.checked = true;
+      }
+    }
+
     if (document.querySelector('script[src="https://app.jobtread.com/web-form.js"]')) {
       return;
     }
@@ -45,6 +57,7 @@ export default function JobTreadForm() {
 
   return (
     <form
+      ref={formRef}
       className="jtwf relative z-30 mx-auto max-w-xl space-y-5 rounded-2xl bg-white p-5 text-neutral-950 shadow-2xl sm:p-6"
       data-jobtread-web-form="true"
       data-key="22TPuCQjvEkf4ED4mhngeTv9rVnQTPyhcC"

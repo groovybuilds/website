@@ -2,10 +2,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 const NAV_ITEMS = [
   { label: "Home", href: "/" },
   { label: "Contact", href: "/contact" },
+  { label: "Budget", href: "/remodel-calculator" },
   { label: "Careers", href: "/careers" },
   { label: "Shop", href: "/shop" },
   {
@@ -48,7 +50,7 @@ export default function Navbar() {
       <div className="relative mx-auto max-w-6xl px-4 py-3 sm:px-6 sm:py-6">
         <div className="flex items-start justify-between gap-4">
           {/* Brand */}
-          <a href="/" className="flex flex-col items-center text-center">
+          <Link href="/" className="flex flex-col items-center text-center">
             <p className="text-center text-[10px] sm:text-[11px] tracking-[0.22em] uppercase leading-relaxed text-white/85 drop-shadow-[0_0_10px_rgba(0,0,0,0.9)]">
               <span className="block">Design + Build</span>
               <span className="block">Construction + Remodeling</span>
@@ -59,11 +61,11 @@ export default function Navbar() {
               alt=""
               className="mt-2 h-auto w-[220px] sm:w-[300px] md:w-[390px] opacity-90 drop-shadow-[0_0_12px_rgba(0,0,0,0.95)]"
             />
-          </a>
+          </Link>
 
           {/* Desktop nav */}
           <nav
-            className="hidden md:flex items-center gap-6 text-sm text-white"
+            className="hidden xl:flex items-center gap-5 text-sm text-white"
             style={{ fontFamily: "'Monoton', cursive" }}
           >
             {NAV_ITEMS.map((item) => (
@@ -80,7 +82,7 @@ export default function Navbar() {
           </nav>
 
           {/* Mobile menu button */}
-          <div className="md:hidden pt-2">
+          <div className="xl:hidden pt-2">
             <button
               type="button"
               onClick={() => setOpen(true)}
@@ -96,7 +98,7 @@ export default function Navbar() {
 
       {/* Mobile overlay */}
       {open ? (
-        <div className="fixed inset-0 z-40 md:hidden">
+        <div className="fixed inset-0 z-40 xl:hidden">
           <button
             className="absolute inset-0 bg-black/70"
             aria-label="Close menu"
@@ -104,7 +106,7 @@ export default function Navbar() {
             type="button"
           />
 
-          <div className="absolute right-4 top-4 left-4 rounded-3xl border border-white/10 bg-black/70 backdrop-blur-2xl shadow-[0_18px_60px_rgba(0,0,0,0.65)] overflow-hidden">
+          <div className="absolute right-4 top-4 left-4 rounded-3xl border border-white/10 bg-black/70 backdrop-blur-2xl shadow-[0_18px_60px_rgba(0,0,0,0.65)] max-h-[calc(100dvh-2rem)] overflow-y-auto">
             <div className="flex items-center justify-between px-5 py-4">
               <p
                 className="text-[11px] uppercase tracking-[0.22em] text-white/75"
