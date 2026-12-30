@@ -28,15 +28,15 @@ const processSteps = [
 const costRanges = [
   {
     title: "Bathroom Remodels",
-    body: "Complete bathroom remodels start at $48,000. Final pricing depends on room size, layout changes, material and fixture selections, and overall scope. Custom built-in shelving, tiled ceilings, and other specialty details are priced for the additional work involved.",
+    body: "Hall bathroom remodels typically range from $30,000–$45,000, and primary bathrooms typically start at $35,000. Final pricing depends on room size, layout, materials, fixtures, and overall scope. Specialty details are priced for the additional work involved.",
   },
   {
     title: "Kitchen Remodels",
-    body: "Most kitchen remodels typically range from $60,000–$150,000+ depending on cabinetry, appliances, structural changes, finishes, and customization.",
+    body: "Kitchen remodels typically start at $45,000, depending on cabinetry, appliances, layout, finishes, and customization.",
   },
   {
     title: "Additions + Larger Renovations",
-    body: "Additions and large-scale remodels vary significantly based on size, structural requirements, and finish level. Most projects begin around $150,000+.",
+    body: "Additions and large-scale remodels vary significantly based on size, structural requirements, and finish level. We develop a site-specific planning budget after reviewing the scope and existing conditions.",
   },
 ];
 
@@ -79,7 +79,7 @@ const faqs = [
   {
     question: "Are you licensed and insured?",
     answer:
-      "Groovy Builds is a licensed, bonded, and insured general contractor in the state of Tennessee. License #85459.",
+      "Groovy Builds is a licensed, bonded, and insured general contractor in the state of Tennessee. License #84549.",
   },
   {
     question: "Do you handle permits and inspections?",
@@ -124,7 +124,7 @@ export default function FAQPage() {
         acceptedAnswer: {
           "@type": "Answer",
           text: [
-            "Every project is different, but having realistic expectations upfront helps everyone start in the right place. Final pricing depends on scope, layout changes, material selections, structural work, and overall level of finish.",
+            "Every project is different. These are planning ranges, not fixed quotes. Final pricing depends on scope, layout changes, material selections, structural work, and overall level of finish.",
             ...costRanges.map((item) => `${item.title}: ${item.body}`),
           ].join(" "),
         },
@@ -214,8 +214,10 @@ export default function FAQPage() {
               Every project is different, but having realistic expectations
               upfront helps everyone start in the right place. Final pricing
               depends on scope, layout changes, material selections, structural
-              work, and overall level of finish.
+              work, and overall level of finish. These are planning ranges,
+              not fixed quotes.
             </p>
+            <a href="/remodel-calculator" className="mt-4 inline-flex rounded-lg border border-white/20 bg-white/[0.06] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/[0.12]">Try the Project Estimator →</a>
 
             <div className="mt-5 grid gap-4">
               {costRanges.map((item) => (
