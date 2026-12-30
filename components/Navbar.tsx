@@ -7,7 +7,7 @@ import Link from "next/link";
 const NAV_ITEMS = [
   { label: "Home", href: "/" },
   { label: "Contact", href: "/contact" },
-  { label: "Budget", href: "/remodel-calculator" },
+  { label: "Project Estimator", href: "/remodel-calculator" },
   { label: "Careers", href: "/careers" },
   { label: "Shop", href: "/shop" },
   {
@@ -65,7 +65,7 @@ export default function Navbar() {
 
           {/* Desktop nav */}
           <nav
-            className="hidden xl:flex items-center gap-5 text-sm text-white"
+            className="hidden xl:flex items-center gap-4 whitespace-nowrap text-sm text-white"
             style={{ fontFamily: "'Monoton', cursive" }}
           >
             {NAV_ITEMS.map((item) => (
