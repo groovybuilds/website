@@ -1,94 +1,207 @@
 // app/shop/page.tsx
 import type { Metadata } from "next";
+import Image from "next/image";
 import Navbar from "@/components/Navbar";
 
 export const metadata: Metadata = {
   title: "Shop",
   description:
-    "Groovy Builds shop coming soon with Groovy merch and small-batch 3D printed tools.",
-  alternates: {
-    canonical: "/shop",
-  },
+    "A preview of the Groovy Builds fluted plaster tool collection and branded merchandise.",
+  alternates: { canonical: "/shop" },
+  robots: { index: false, follow: false },
   openGraph: {
     title: "Groovy Builds Shop",
-    description:
-      "Groovy merch and small-batch 3D printed tools from Groovy Builds.",
+    description: "Tools for the craft. Merch for life off the clock.",
     url: "/shop",
   },
 };
 
+type CatalogItem = {
+  id: string;
+  name: string;
+  type: string;
+  description: string;
+  note?: string;
+};
+
+const tools: CatalogItem[] = [
+  {
+    id: "main-knife",
+    name: "Fluting Knife",
+    type: "Shape",
+    description: "The main plaster knife for laying out a repeating decorative flute profile.",
+  },
+  {
+    id: "starter-knife",
+    name: "Starter Knife",
+    type: "Start",
+    description: "A rail-guided version for establishing the first straight pass.",
+    note: "Guide compatibility to be confirmed.",
+  },
+  {
+    id: "full-sander",
+    name: "Full-Length Flute Sander",
+    type: "Refine",
+    description: "A long profile-matched sanding tool for refining the surface inside each flute.",
+  },
+  {
+    id: "half-sander",
+    name: "Half-Length Flute Sander",
+    type: "Refine",
+    description: "A compact profile-matched sander for detail work and tighter areas.",
+  },
+  {
+    id: "flute-cutter",
+    name: "Hollow Flute Cutter",
+    type: "Refine",
+    description: "A shaping tool for recutting the plaster flute profile where needed.",
+  },
+];
+
+const merch: CatalogItem[] = [
+  {
+    id: "shirt",
+    name: "Groovy Builds Shirt",
+    type: "Apparel",
+    description: "Groovy Builds branding for the jobsite and the days in between.",
+    note: "Blank, colors, size range and artwork to be confirmed.",
+  },
+  {
+    id: "mug",
+    name: "Groovy Builds Mug",
+    type: "Drinkware",
+    description: "A little Groovy Builds for the morning coffee.",
+    note: "Size, finish and artwork to be confirmed.",
+  },
+  {
+    id: "hat",
+    name: "Groovy Builds Hat",
+    type: "Headwear",
+    description: "Everyday headwear with the Groovy Builds branding.",
+    note: "Fit, color and decoration to be confirmed.",
+  },
+];
+
+const smallLabel = "text-[11px] font-medium uppercase tracking-[0.22em] text-white/60";
+
+function ProductCard({ item, number }: { item: CatalogItem; number: string }) {
+  return (
+    <article
+      id={item.id}
+      className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/12 bg-white/[0.035] shadow-[0_14px_40px_rgba(0,0,0,0.35)] transition-colors hover:border-white/25"
+    >
+      {/* Intentional placeholder: no unapproved CAD render or mock product photo. */}
+      <div
+        className="relative isolate flex aspect-[5/3] items-center justify-center overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#292826] via-[#1a1918] to-[#101010]"
+        aria-label={item.name + " — product photography pending"}
+      >
+        <span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-8 select-none text-[128px] font-light leading-none tracking-[-0.1em] text-white/[0.04]">{number}</span>
+        <Image src="/brand/watermark.png" alt="" width={220} height={100} className="h-auto w-[48%] max-w-40 opacity-25" />
+        <span className="absolute bottom-3 left-4 text-[10px] uppercase tracking-[0.18em] text-white/55">Photography pending</span>
+      </div>
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <span className={smallLabel}>{item.type}</span>
+        <h3 className="mt-2 text-xl font-semibold leading-tight tracking-tight text-white/95">{item.name}</h3>
+        <p className="mt-3 text-sm leading-relaxed text-white/68">{item.description}</p>
+        {item.note && <p className="mt-3 text-xs leading-relaxed text-white/55">{item.note}</p>}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 [margin-top:1.5rem]">
+          <span className="text-xs text-white/65">Price TBD</span>
+          <span className="rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] uppercase tracking-[0.1em] text-white/65">Preview</span>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function SectionHeading({ label, title, description }: { label: string; title: string; description: string }) {
+  return (
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <div className="max-w-2xl">
+        <p className={smallLabel}>{label}</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white/95 sm:text-4xl">{title}</h2>
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">{description}</p>
+      </div>
+    </div>
+  );
+}
+
 export default function ShopPage() {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-black text-white">
-      {/* Static luxury background */}
-      <div className="absolute inset-0 bg-black" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/25 to-black/75" />
-      <div className="absolute inset-0 shadow-[inset_0_0_140px_rgba(0,0,0,0.65)]" />
-
+    <main className="min-h-screen bg-[#0a0a0a] text-white">
       <Navbar />
-
-      <section className="relative z-10">
-        <div className="mx-auto max-w-6xl px-4 pt-28 pb-44 sm:px-6 sm:pt-44 sm:pb-44">
-          <div className="mx-auto max-w-3xl text-center">
-            <p
-              className="text-[10px] sm:text-[11px] tracking-[0.28em] uppercase text-white/55 drop-shadow-[0_0_10px_rgba(0,0,0,0.9)]"
-              style={{ fontFamily: "'Monoton', cursive" }}
-            >
-              Groovy Builds • Shop
-            </p>
-
-            <h1
-              className="mt-5 sm:mt-6 text-3xl sm:text-5xl font-semibold text-white/90 drop-shadow-[0_0_18px_rgba(0,0,0,0.9)]"
-              style={{ fontFamily: "'Monoton', cursive" }}
-            >
-              Coming Soon.
+      <div className="mx-auto max-w-6xl px-4 pb-20 pt-36 sm:px-6 sm:pt-44 lg:pt-52">
+        <header className="relative isolate overflow-hidden rounded-[28px] border border-white/12 bg-gradient-to-br from-[#201f1d] via-[#121211] to-[#0c0c0c] px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16">
+          <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[38%] bg-[repeating-linear-gradient(90deg,transparent_0,transparent_21px,rgba(255,255,255,0.035)_22px,transparent_23px,transparent_44px)] lg:block" aria-hidden="true" />
+          <div className="relative max-w-3xl">
+            <p className={smallLabel} style={{ fontFamily: "'Monoton', cursive" }}>Groovy Builds · Shop</p>
+            <h1 className="mt-5 max-w-xl text-4xl font-medium leading-[1.04] tracking-tight text-white sm:text-6xl lg:text-7xl">
+              Built for the craft.
             </h1>
-
-            <p className="mt-4 sm:mt-5 text-base sm:text-lg leading-relaxed text-white/50">
-              Groovy merch and small-batch 3D printed tools.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/68 sm:text-lg">
+              Purpose-built plaster tools developed by Groovy Builds, alongside branded everyday essentials.
             </p>
+            <nav aria-label="Select a shop collection" className="mt-8 flex flex-wrap gap-3">
+              <a href="#tools" className="rounded-full border border-[#e7ddca] bg-[#e7ddca] px-6 py-3 text-sm font-semibold text-black transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Explore tools <span aria-hidden="true">↘</span></a>
+              <a href="#merch" className="rounded-full border border-white/20 bg-white/[0.035] px-6 py-3 text-sm font-semibold text-white/85 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Explore merch <span aria-hidden="true">↘</span></a>
+            </nav>
+          </div>
+        </header>
+        <p role="note" className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[#dfcba2]/20 bg-[#dfcba2]/[0.045] px-4 py-3 text-xs leading-relaxed text-[#ded4bf] sm:text-sm">
+          <span className="shrink-0 font-semibold uppercase tracking-[0.13em]">Catalog preview</span>
+          <span>Products, final photography, specifications and prices are being prepared. Ordering is not yet available.</span>
+        </p>
 
-            <div className="mt-8 sm:mt-10">
-              <a
-                href="/"
-                className="text-sm text-white/45 hover:text-white/70 transition"
-              >
-                ← Back home
-              </a>
+        <section id="tools" className="scroll-mt-36 pt-14 sm:scroll-mt-44 sm:pt-20" aria-labelledby="tools-title">
+          <div className="max-w-3xl">
+            <p className={smallLabel}>01 / Tools</p>
+            <h2 id="tools-title" className="mt-2 text-3xl font-semibold tracking-tight text-white/95 sm:text-4xl">Fluted plaster collection</h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">Designed around the process of creating and refining decorative flutes. Explore the proposed complete kit or choose the individual pieces you need.</p>
+          </div>
+
+          <article className="mt-8 grid min-w-0 overflow-hidden rounded-3xl border border-[#d8c7ad]/25 bg-[#171615] lg:grid-cols-[1.1fr_1fr]">
+            <div className="relative flex min-h-56 flex-col justify-between overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#d7cfbf] via-[#bdb5a6] to-[#92897b] p-6 text-[#171615] sm:min-h-72 sm:p-9 lg:border-b-0 lg:border-r">
+              <div className="pointer-events-none absolute inset-0 opacity-15 bg-[repeating-linear-gradient(112deg,transparent_0,transparent_26px,#544c41_27px,transparent_28px,transparent_54px)]" aria-hidden="true" />
+              <div className="relative">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em]">Groovy Builds tools</p>
+                <p className="mt-10 max-w-xs text-4xl font-semibold leading-[0.98] tracking-tight sm:text-5xl">Start.<br />Shape.<br />Refine.</p>
+              </div>
+              <p className="relative mt-8 text-[10px] font-semibold uppercase tracking-[0.18em]">Kit photography pending</p>
+            </div>
+            <div className="flex min-w-0 flex-col justify-center p-6 sm:p-9">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-[#dcd0b9]">Proposed complete kit</p>
+              <h3 className="mt-2 text-3xl font-semibold tracking-tight text-white/95">Fluted Plaster Toolkit</h3>
+              <p className="mt-3 text-sm leading-relaxed text-white/65">A set built around the same finishing workflow, from the first guided pass through the final profile refinement.</p>
+              <ul className="mt-5 grid gap-2 text-sm text-white/80" aria-label="Proposed kit contents">
+                {tools.map((item) => (
+                  <li key={item.id} className="flex items-start gap-2"><span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#dcd0b9]" /><span>{item.name}</span></li>
+                ))}
+              </ul>
+              <div className="mt-6 border-t border-white/10 pt-4 text-xs leading-relaxed text-white/60">Kit contents, bundle pricing and availability to be confirmed.</div>
+            </div>
+          </article>
+
+          <div className="mt-10">
+            <SectionHeading label="Build your own" title="Individual tools" description="Each tool has a different part to play in the finishing process. Final specifications and pricing will be confirmed before launch." />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {tools.map((item, i) => <ProductCard key={item.id} item={item} number={String(i + 1).padStart(2, "0")} />)}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Subtle preview row */}
-      <section className="fixed inset-x-0 bottom-0 z-20" aria-label="Shop preview">
-        <div className="mx-auto max-w-6xl px-4 pb-4 sm:px-6 sm:pb-6">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {[
-              {
-                title: "Groovy Merch",
-                detail: "Quality pieces • made to order • clean graphics",
-              },
-              {
-                title: "Small-Batch 3D Printed Tools",
-                detail: "Purpose-built • jobsite-ready • limited runs",
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-3xl border border-white/10 bg-white/[0.06] backdrop-blur-xl px-6 py-5 shadow-[0_12px_35px_rgba(0,0,0,0.45)]"
-              >
-                <p className="text-sm font-semibold text-white/90">
-                  {item.title}
-                </p>
-                <p className="mt-1 text-[12px] leading-snug text-white/60">
-                  {item.detail}
-                </p>
-              </div>
-            ))}
+        <section id="merch" className="scroll-mt-36 border-t border-white/10 mt-16 pt-12 sm:scroll-mt-44 sm:mt-20 sm:pt-16" aria-labelledby="merch-title">
+          <p className={smallLabel}>02 / Merch</p>
+          <h2 id="merch-title" className="mt-2 text-3xl font-semibold tracking-tight text-white/95 sm:text-4xl">Wear it. Take it with you.</h2>
+          <p className="mb-7 mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">The Groovy Builds collection, beyond the jobsite.</p>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {merch.map((item, i) => <ProductCard key={item.id} item={item} number={String(i + 1).padStart(2, "0")} />)}
           </div>
-        </div>
-      </section>
+        </section>
+
+        <footer className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-8 text-sm text-white/60">
+          <p>Groovy Builds · East Nashville</p>
+          <a href="/" className="rounded-sm underline decoration-white/25 underline-offset-4 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Return to main site</a>
+        </footer>
+      </div>
     </main>
   );
 }
