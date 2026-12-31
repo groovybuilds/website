@@ -171,12 +171,12 @@ export default function ShopPage() {
               <p className="relative mt-8 text-[10px] font-semibold uppercase tracking-[0.18em]">Kit photography pending</p>
             </div>
             <div className="flex min-w-0 flex-col justify-center p-6 sm:p-9">
-              <p className="text-[11px] uppercase tracking-[0.22em] text-[#dcd0b9]">Proposed complete kit</p>
+              <p className="text-[11px] uppercase tracking-[0.22em] text-[#dcd0b9]">Proposed complete kit · 6 pieces</p>
               <h3 className="mt-2 text-3xl font-semibold tracking-tight text-white/95">Fluted Plaster Toolkit</h3>
               <p className="mt-3 text-sm leading-relaxed text-white/65">A set built around the same finishing workflow, from the first guided pass through the final profile refinement.</p>
               <ul className="mt-5 grid gap-2 text-sm text-white/80" aria-label="Proposed kit contents">
                 {tools.map((item) => (
-                  <li key={item.id} className="flex items-start gap-2"><span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#dcd0b9]" /><span>{item.name}</span></li>
+                  <li key={item.id} className="flex items-start gap-2"><span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#dcd0b9]" /><span>{item.name}{item.id === "main-knife" ? " × 2" : ""}</span></li>
                 ))}
               </ul>
               <div className="mt-6 border-t border-white/10 pt-4 text-xs leading-relaxed text-white/60">Kit contents, bundle pricing and availability to be confirmed.</div>
