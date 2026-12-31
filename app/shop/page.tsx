@@ -22,7 +22,8 @@ type CatalogItem = {
   type: string;
   description: string;
   note?: string;
-  image?: { src: string; alt: string; label: string };
+  image?: { src: string; alt: string; label: string; background?: string };
+  views?: { src: string; alt: string; label: string }[];
 };
 
 const tools: CatalogItem[] = [
@@ -64,8 +65,19 @@ const merch: CatalogItem[] = [
     id: "shirt",
     name: "Groovy Builds Shirt",
     type: "Apparel",
-    description: "Groovy Builds branding for the jobsite and the days in between.",
-    note: "Blank, colors, size range and artwork to be confirmed.",
+    description: "American Apparel Tri-Blend Crewneck Track T-shirt in Tri-Black, with the signature mosaic front, printed back and mint Groovy Glasses mark on the right sleeve.",
+    note: "Product mockups shown. Size availability and pricing to be confirmed.",
+    image: {
+      src: "/shop/groovy-tri-blend-front.png",
+      alt: "Tri-Black Groovy Builds crewneck shirt front with the mosaic logo",
+      label: "Product mockup",
+      background: "#ececec",
+    },
+    views: [
+      { src: "/shop/groovy-tri-blend-back.png", alt: "Back of the Tri-Black shirt with the Groovy Builds service and contact print", label: "Back" },
+      { src: "/shop/groovy-tri-blend-right-sleeve.png", alt: "Right sleeve of the Tri-Black shirt with the mint Groovy Glasses mark", label: "Right sleeve" },
+      { src: "/shop/groovy-tri-blend-sleeve-detail.png", alt: "Close-up of the actual printed Groovy Glasses sleeve artwork", label: "Sleeve detail" },
+    ],
   },
   {
     id: "mug",
@@ -103,9 +115,9 @@ function ProductCard({ item, number }: { item: CatalogItem; number: string }) {
       >
         {item.image ? (
           <>
-            <div className="absolute inset-0 bg-white">
+            <a href={item.image.src} target="_blank" rel="noopener noreferrer" aria-label={"Open full " + item.name + " mockup"} className="absolute inset-0" style={{ backgroundColor: item.image.background ?? "#fff" }}>
               <Image src={item.image.src} alt={item.image.alt} fill sizes="(min-width: 1280px) 352px, (min-width: 640px) 50vw, 100vw" className="object-contain p-3" />
-            </div>
+            </a>
             <span className="absolute bottom-3 left-4 rounded-full bg-black/80 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-white">{item.image.label}</span>
           </>
         ) : (
@@ -116,6 +128,18 @@ function ProductCard({ item, number }: { item: CatalogItem; number: string }) {
           </>
         )}
       </div>
+      {item.views && (
+        <div className="grid grid-cols-3 gap-2 border-b border-white/10 p-3" aria-label={item.name + " additional views"}>
+          {item.views.map((view) => (
+            <a key={view.src} href={view.src} target="_blank" rel="noopener noreferrer" aria-label={"Open full " + view.label.toLowerCase() + " mockup"} className="group/view min-w-0 text-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+              <div className="relative aspect-square overflow-hidden rounded-md border border-white/10 bg-[#ececec] transition group-hover/view:border-white/50">
+                <Image src={view.src} alt={view.alt} fill sizes="(min-width: 1280px) 100px, (min-width: 640px) 16vw, 28vw" className="object-contain" />
+              </div>
+              <span className="mt-1 block text-[10px] font-medium leading-tight text-white/70 group-hover/view:text-white">{view.label}</span>
+            </a>
+          ))}
+        </div>
+      )}
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <span className={smallLabel}>{item.type}</span>
         <h3 className="mt-2 text-xl font-semibold leading-tight tracking-tight text-white/95">{item.name}</h3>
