@@ -31,6 +31,12 @@ type CatalogItem = {
 const tools: CatalogItem[] = [
   {
     id: "main-knife",
+    image: {
+      src: "/shop/tools/fluting-knife.jpg",
+      alt: "CAD render of the 9-flute plaster knife with integrated handle and scalloped working edge",
+      label: "Design render",
+      background: "#e5e5e1",
+    },
     price: "$49",
     name: "Fluting Knife",
     type: "Shape",
@@ -38,6 +44,12 @@ const tools: CatalogItem[] = [
   },
   {
     id: "starter-knife",
+    image: {
+      src: "/shop/tools/starter-knife.jpg",
+      alt: "CAD render of the starter fluting knife with handle, scalloped edge and attached rail guide",
+      label: "Design render",
+      background: "#e5e5e1",
+    },
     price: "$39",
     name: "Starter Knife",
     type: "Start",
@@ -46,6 +58,12 @@ const tools: CatalogItem[] = [
   },
   {
     id: "full-sander",
+    image: {
+      src: "/shop/tools/full-sander.jpg",
+      alt: "CAD render of the full-length flute sander with two-opening handle and profile-matched base",
+      label: "Design render",
+      background: "#e5e5e1",
+    },
     price: "$39",
     name: "Full-Length Flute Sander",
     type: "Refine",
@@ -53,6 +71,12 @@ const tools: CatalogItem[] = [
   },
   {
     id: "half-sander",
+    image: {
+      src: "/shop/tools/half-sander.jpg",
+      alt: "CAD render of the half-length flute sander with single-opening handle and profile-matched base",
+      label: "Design render",
+      background: "#e5e5e1",
+    },
     price: "$29",
     name: "Half-Length Flute Sander",
     type: "Refine",
@@ -60,6 +84,12 @@ const tools: CatalogItem[] = [
   },
   {
     id: "flute-cutter",
+    image: {
+      src: "/shop/tools/hollow-cutter.jpg",
+      alt: "CAD render of the hollow flute cutter showing its D-shaped handle and open cutting end",
+      label: "Design render",
+      background: "#e5e5e1",
+    },
     price: "$35",
     name: "Hollow Flute Cutter",
     type: "Refine",
@@ -135,7 +165,7 @@ function ProductCard({ item, number }: { item: CatalogItem; number: string }) {
       >
         {item.image ? (
           <>
-            <a href={item.image.src} target="_blank" rel="noopener noreferrer" aria-label={"Open full " + item.name + " mockup"} className="absolute inset-0" style={{ backgroundColor: item.image.background ?? "#fff" }}>
+            <a href={item.image.src} target="_blank" rel="noopener noreferrer" aria-label={"Open full " + item.name + " " + item.image.label.toLowerCase()} className="absolute inset-0" style={{ backgroundColor: item.image.background ?? "#fff" }}>
               <Image src={item.image.src} alt={item.image.alt} fill sizes="(min-width: 1280px) 352px, (min-width: 640px) 50vw, 100vw" className="object-contain p-3" />
             </a>
             <span className="absolute bottom-3 left-4 rounded-full bg-black/80 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-white">{item.image.label}</span>
@@ -224,17 +254,15 @@ export default function ShopPage() {
           <div className="max-w-3xl">
             <p className={smallLabel}>01 / Tools</p>
             <h2 id="tools-title" className="mt-2 text-3xl font-semibold tracking-tight text-white/95 sm:text-4xl">Fluted plaster collection</h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">Designed around the process of creating and refining decorative flutes. Explore the complete kit or choose the individual pieces you need. Shipping and applicable taxes will be added separately when checkout opens.</p>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">Designed around the process of creating and refining decorative flutes. Explore the complete kit or choose the individual pieces you need. Design renders show the actual tool geometry; render color is illustrative. Shipping and applicable taxes will be added separately when checkout opens.</p>
           </div>
 
           <article className="mt-8 grid min-w-0 overflow-hidden rounded-3xl border border-[#d8c7ad]/25 bg-[#171615] lg:grid-cols-[1.1fr_1fr]">
-            <div className="relative flex min-h-56 flex-col justify-between overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#d7cfbf] via-[#bdb5a6] to-[#92897b] p-6 text-[#171615] sm:min-h-72 sm:p-9 lg:border-b-0 lg:border-r">
-              <div className="pointer-events-none absolute inset-0 opacity-15 bg-[repeating-linear-gradient(112deg,transparent_0,transparent_26px,#544c41_27px,transparent_28px,transparent_54px)]" aria-hidden="true" />
-              <div className="relative">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em]">Groovy Builds tools</p>
-                <p className="mt-10 max-w-xs text-4xl font-semibold leading-[0.98] tracking-tight sm:text-5xl">Start.<br />Shape.<br />Refine.</p>
-              </div>
-              <p className="relative mt-8 text-[10px] font-semibold uppercase tracking-[0.18em]">Kit photography pending</p>
+            <div className="relative min-h-52 overflow-hidden border-b border-white/10 bg-[#e5e5e1] sm:min-h-72 lg:border-b-0 lg:border-r">
+              <a href="/shop/tools/fluted-plaster-toolkit.jpg" target="_blank" rel="noopener noreferrer" aria-label="Open full six-piece toolkit design render" className="absolute inset-0">
+                <Image src="/shop/tools/fluted-plaster-toolkit.jpg" alt="Six-piece fluted plaster toolkit CAD render, with two fluting knives, starter knife, full-length flute sander, half-length flute sander and hollow flute cutter shown at relative scale" fill sizes="(min-width: 1024px) 53vw, 100vw" className="object-contain" />
+              </a>
+              <span className="absolute bottom-4 left-4 rounded-full bg-black/80 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-white">Design render</span>
             </div>
             <div className="flex min-w-0 flex-col justify-center p-6 sm:p-9">
               <p className="text-[11px] uppercase tracking-[0.22em] text-[#dcd0b9]">Complete kit · 6 pieces</p>
@@ -257,7 +285,7 @@ export default function ShopPage() {
           </article>
 
           <div className="mt-10">
-            <SectionHeading label="Build your own" title="Individual tools" description="Each tool has a different part to play in the finishing process. Product photography and final specifications are coming soon." />
+            <SectionHeading label="Build your own" title="Individual tools" description="Each tool has a different part to play in the finishing process. Design renders are based on the tool designs; product photography and final specifications are coming soon." />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {tools.map((item, i) => <ProductCard key={item.id} item={item} number={String(i + 1).padStart(2, "0")} />)}
             </div>
