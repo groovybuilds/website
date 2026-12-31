@@ -84,14 +84,6 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
-  icons: {
-    icon: [
-      { url: "/favicon.ico?v=2", sizes: "64x64" },
-      { url: "/icon.svg?v=2", type: "image/svg+xml" },
-    ],
-    shortcut: [{ url: "/favicon.ico?v=2" }],
-    apple: [{ url: "/icon.svg", type: "image/svg+xml" }],
-  },
   category: "construction",
 };
 
