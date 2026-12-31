@@ -69,8 +69,8 @@ const merch: CatalogItem[] = [
     type: "Apparel",
     description: "American Apparel Tri-Blend Crewneck Track T-shirt in Tri-Black, with the signature mosaic front, printed back and mint Groovy Glasses mark on the right sleeve.",
     note: "Product mockups shown. Size availability to be confirmed.",
-    price: "$65",
-    priceDetail: "XS–XL · $69 for 2XL–3XL",
+    price: "$45",
+    priceDetail: "XS–XL · $49 for 2XL–3XL",
     image: {
       src: "/shop/groovy-tri-blend-front.png",
       alt: "Tri-Black Groovy Builds crewneck shirt front with the mosaic logo",
@@ -102,7 +102,7 @@ const merch: CatalogItem[] = [
     type: "Headwear",
     description: "Richardson Umpqua UPF 50+ Rope Performance Baseball Hat in Biscuit/Black, with an embroidered mosaic Groovy Builds front, black rope and Groovy Glasses mark on the back.",
     note: "Custom Ink product mockups shown. Availability to be confirmed.",
-    price: "$95",
+    price: "$45",
     image: {
       src: "/shop/groovy-biscuit-hat-front.jpg",
       alt: "Biscuit and black Richardson Umpqua rope hat with embroidered Groovy Builds mosaic lettering, front view",
