@@ -2,7 +2,7 @@ import { SetupError,isAuthorized } from '../../../../lib/shop/config.mjs';
 import { loadCheckoutConfig } from '../../../../lib/shop/settings.mjs';
 import { normalizeCart,subtotal,CartError,isUuid } from '../../../../lib/shop/catalog.mjs';
 import { rpc,DatabaseError } from '../../../../lib/shop/db.mjs';
-import { stripeRequest,checkoutForm,validSessionUrl } from '../../../../lib/shop/stripe.mjs';
+import { stripeRequest,checkoutForm,validSessionUrl,StripeError } from '../../../../lib/shop/stripe.mjs';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
@@ -18,12 +18,15 @@ export async function POST(request) {
   if(!(request.headers.get('content-type')||'').startsWith('application/json'))return reply({error:'Expected a JSON cart.'},415);
   let id;let lines;
   try{const raw=await request.text();if(raw.length>8192)throw new CartError('Cart too large.');const body=JSON.parse(raw);if(!body||Object.keys(body).sort().join(',')!=='cart,id'||!isUuid(body.id))throw new CartError('Invalid cart request.');id=body.id;lines=normalizeCart(body.cart);}catch{return reply({error:'Invalid cart or quantities.'},400);}
+  let stage='shipping-rate';
   try{
     // The rate is an explicit owner-configured TEST shipping rate, not a hard-coded quote.
     const rate=await stripeRequest(config,`/shipping_rates/${config.shippingRate}`);
     if(!rate.active||rate.type!=='fixed_amount'||rate.fixed_amount?.currency!=='usd'||!Number.isSafeInteger(rate.fixed_amount?.amount)||rate.fixed_amount.amount<0) return reply({error:'Test shipping rate is not configured.'},503);
+    stage='reservation';
     const order=await rpc(config,'gb_shop_reserve',{p_id:id,p_cart:lines.map(({sku,quantity})=>({sku,quantity}))});
-    verifyReservation(order,id,lines);
+    stage='verify-reservation';verifyReservation(order,id,lines);
+    stage='stripe-session';
     let session;
     if(order.stripe_session_id){session=await stripeRequest(config,`/checkout/sessions/${order.stripe_session_id}`);}
     else {
@@ -33,12 +36,13 @@ export async function POST(request) {
       session=await stripeRequest(config,'/checkout/sessions','POST',checkoutForm(config,order,lines),`gb-shop-test-${id}`);
     }
     if(session.status!=='open'||session.client_reference_id!==id||session.metadata?.gb_order_id!==id||session.metadata?.gb_shop!=='test-v1'||session.currency!=='usd'||session.amount_subtotal!==order.subtotal||!/^cs_test_[A-Za-z0-9]+$/.test(session.id)||!validSessionUrl(session.url))return reply({error:'Test Checkout Session requires reconciliation; no payment confirmation.'},409);
-    await rpc(config,'gb_shop_attach_session',{p_id:id,p_session:session.id});
+    stage='attach-session';await rpc(config,'gb_shop_attach_session',{p_id:id,p_session:session.id});
     return reply({url:session.url,mode:'test',productionLeadBusinessDays:order.lead_business_days??null});
   }catch(error){
     if(error instanceof DatabaseError&&error.code==='STOCK')return reply({error:'Confirmed test inventory or made-to-order capacity is not available for this cart.'},409);
     if(error instanceof DatabaseError&&error.code==='CONFLICT')return reply({error:'This test cart cannot reuse a different or completed reservation.'},409);
-    // Never expose raw Stripe/Postgres errors or credentials. Retrying this exact cart reuses its ID.
-    return reply({error:'Test checkout could not be confirmed. Retry the same cart; an operator must reconcile any uncertain reservation.'},503);
+    // Only allow-listed safe fields, never raw Stripe/Postgres messages or credentials; authenticated test environment only.
+    const detail=error instanceof StripeError?` Stripe HTTP ${error.status}${error.code?' '+error.code:''}${error.param?' '+error.param:''}.`:'';
+    return reply({error:`Test checkout could not be confirmed (${stage}).${detail} Retry the same cart; an operator must reconcile any uncertain reservation.`},503);
   }
 }
