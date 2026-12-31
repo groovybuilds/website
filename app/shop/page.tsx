@@ -104,9 +104,9 @@ function ProductCard({ item, number }: { item: CatalogItem; number: string }) {
         <h3 className="mt-2 text-xl font-semibold leading-tight tracking-tight text-white/95">{item.name}</h3>
         <p className="mt-3 text-sm leading-relaxed text-white/68">{item.description}</p>
         {item.note && <p className="mt-3 text-xs leading-relaxed text-white/55">{item.note}</p>}
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 [margin-top:1.5rem]">
+        <div className="mt-auto pt-6"><div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
           <span className="text-xs text-white/65">Price TBD</span>
-          <span className="rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] uppercase tracking-[0.1em] text-white/65">Preview</span>
+          <span className="rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] uppercase tracking-[0.1em] text-white/65">Preview</span></div>
         </div>
       </div>
     </article>
@@ -128,8 +128,11 @@ function SectionHeading({ label, title, description }: { label: string; title: s
 export default function ShopPage() {
   return (
     <main className="min-h-screen bg-[#0a0a0a] text-white">
-      <Navbar />
-      <div className="mx-auto max-w-6xl px-4 pb-20 pt-36 sm:px-6 sm:pt-44 lg:pt-52">
+      {/* Shop-only treatment keeps the large shared logo from covering a scrolling catalog. */}
+      <div className="[&>header]:relative [&>header_img]:w-[145px] sm:[&>header_img]:w-[185px] lg:[&>header_img]:w-[220px]">
+        <Navbar />
+      </div>
+      <div className="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-6 sm:pt-8">
         <header className="relative isolate overflow-hidden rounded-[28px] border border-white/12 bg-gradient-to-br from-[#201f1d] via-[#121211] to-[#0c0c0c] px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16">
           <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[38%] bg-[repeating-linear-gradient(90deg,transparent_0,transparent_21px,rgba(255,255,255,0.035)_22px,transparent_23px,transparent_44px)] lg:block" aria-hidden="true" />
           <div className="relative max-w-3xl">
@@ -151,7 +154,7 @@ export default function ShopPage() {
           <span>Products, final photography, specifications and prices are being prepared. Ordering is not yet available.</span>
         </p>
 
-        <section id="tools" className="scroll-mt-36 pt-14 sm:scroll-mt-44 sm:pt-20" aria-labelledby="tools-title">
+        <section id="tools" className="scroll-mt-6 pt-14 sm:scroll-mt-8 sm:pt-20" aria-labelledby="tools-title">
           <div className="max-w-3xl">
             <p className={smallLabel}>01 / Tools</p>
             <h2 id="tools-title" className="mt-2 text-3xl font-semibold tracking-tight text-white/95 sm:text-4xl">Fluted plaster collection</h2>
@@ -188,7 +191,7 @@ export default function ShopPage() {
           </div>
         </section>
 
-        <section id="merch" className="scroll-mt-36 border-t border-white/10 mt-16 pt-12 sm:scroll-mt-44 sm:mt-20 sm:pt-16" aria-labelledby="merch-title">
+        <section id="merch" className="scroll-mt-6 border-t border-white/10 mt-16 pt-12 sm:scroll-mt-8 sm:mt-20 sm:pt-16" aria-labelledby="merch-title">
           <p className={smallLabel}>02 / Merch</p>
           <h2 id="merch-title" className="mt-2 text-3xl font-semibold tracking-tight text-white/95 sm:text-4xl">Wear it. Take it with you.</h2>
           <p className="mb-7 mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">The Groovy Builds collection, beyond the jobsite.</p>
