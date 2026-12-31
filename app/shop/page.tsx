@@ -1,6 +1,9 @@
 // app/shop/page.tsx
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
+import { testUiAllowed } from "../../lib/shop/config.mjs";
+import { PRODUCT_SELECT } from "../../lib/shop/catalog.mjs";
 import Navbar from "@/components/Navbar";
 
 export const metadata: Metadata = {
@@ -153,6 +156,8 @@ const merch: CatalogItem[] = [
 const smallLabel = "text-[11px] font-medium uppercase tracking-[0.22em] text-white/60";
 
 function ProductCard({ item, number }: { item: CatalogItem; number: string }) {
+  const showTestCart = testUiAllowed();
+  const selection = PRODUCT_SELECT[item.id as keyof typeof PRODUCT_SELECT];
   return (
     <article
       id={item.id}
@@ -199,10 +204,11 @@ function ProductCard({ item, number }: { item: CatalogItem; number: string }) {
           {item.price ? (
             <div>
               <p className="text-2xl font-semibold tracking-tight text-white/95">{item.price}</p>
-              {item.priceDetail && <p className="mt-1 text-xs text-white/65">{item.priceDetail}</p>}
+              {item.priceDetail && <p className="mt-1 text-xs text-white/65">{showTestCart && item.id === "shirt" ? "S–XL · $49 for 2XL" : item.priceDetail}</p>}
             </div>
           ) : <span className="text-xs text-white/65">Price TBD</span>}
           <span className="rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] uppercase tracking-[0.1em] text-white/65">Preview</span></div>
+          {showTestCart && selection && <Link href={`/shop/cart?sku=${selection}`} className="mt-4 inline-flex w-full justify-center rounded-full border border-[#e7ddca]/45 px-4 py-2.5 text-sm font-medium text-[#e7ddca] hover:bg-white/10">Choose in test cart</Link>}
         </div>
       </div>
     </article>
@@ -222,6 +228,7 @@ function SectionHeading({ label, title, description }: { label: string; title: s
 }
 
 export default function ShopPage() {
+  const showTestCart = testUiAllowed();
   return (
     <main className="min-h-screen bg-[#0a0a0a] text-white">
       {/* Shop-only treatment keeps the large shared logo from covering a scrolling catalog. */}
@@ -242,6 +249,7 @@ export default function ShopPage() {
             <nav aria-label="Select a shop collection" className="mt-8 flex flex-wrap gap-3">
               <a href="#tools" className="rounded-full border border-[#e7ddca] bg-[#e7ddca] px-6 py-3 text-sm font-semibold text-black transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Explore tools <span aria-hidden="true">↘</span></a>
               <a href="#merch" className="rounded-full border border-white/20 bg-white/[0.035] px-6 py-3 text-sm font-semibold text-white/85 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Explore merch <span aria-hidden="true">↘</span></a>
+              {showTestCart && <Link href="/shop/cart" className="rounded-full border border-[#ded4bf]/50 bg-white/[0.04] px-6 py-3 text-sm font-semibold text-[#ded4bf] hover:bg-white/10">Open test cart</Link>}
             </nav>
           </div>
         </header>
@@ -279,7 +287,8 @@ export default function ShopPage() {
                   <span className="text-sm text-white/65"><span className="line-through">$240</span> individually</span>
                   <span className="rounded-full border border-[#dcd0b9]/30 bg-[#dcd0b9]/10 px-2.5 py-1 text-xs font-semibold text-[#e7ddca]">Save $41</span>
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-white/60">Product photography coming soon. Availability to be confirmed.</p>
+                <p className="mt-3 text-xs leading-relaxed text-white/60">{showTestCart ? "Made to order; production capacity and lead time are configured by the test operator." : "Product photography coming soon. Availability to be confirmed."}</p>
+                {showTestCart && <Link href="/shop/cart?sku=kit-fluted" className="mt-4 inline-flex rounded-full border border-[#e7ddca]/45 px-4 py-2.5 text-sm font-medium text-[#e7ddca] hover:bg-white/10">Choose kit in test cart</Link>}
               </div>
             </div>
           </article>
