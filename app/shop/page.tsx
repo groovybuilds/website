@@ -22,6 +22,8 @@ type CatalogItem = {
   type: string;
   description: string;
   note?: string;
+  price?: string;
+  priceDetail?: string;
   image?: { src: string; alt: string; label: string; background?: string };
   views?: { src: string; alt: string; label: string }[];
 };
@@ -66,7 +68,9 @@ const merch: CatalogItem[] = [
     name: "Groovy Builds Shirt",
     type: "Apparel",
     description: "American Apparel Tri-Blend Crewneck Track T-shirt in Tri-Black, with the signature mosaic front, printed back and mint Groovy Glasses mark on the right sleeve.",
-    note: "Product mockups shown. Size availability and pricing to be confirmed.",
+    note: "Product mockups shown. Size availability to be confirmed.",
+    price: "$65",
+    priceDetail: "XS–XL · $69 for 2XL–3XL",
     image: {
       src: "/shop/groovy-tri-blend-front.png",
       alt: "Tri-Black Groovy Builds crewneck shirt front with the mosaic logo",
@@ -85,6 +89,7 @@ const merch: CatalogItem[] = [
     type: "Drinkware",
     description: "A little Groovy Builds for the morning coffee.",
     note: "Product mockup shown; final product photography to follow.",
+    price: "$36",
     image: {
       src: "/shop/groovy-builds-mug-mockup.png",
       alt: "Groovy Builds stoneware mug mockup with blue and moss glaze and tan oval branded medallion",
@@ -96,7 +101,8 @@ const merch: CatalogItem[] = [
     name: "Groovy Biscuit Hat",
     type: "Headwear",
     description: "Richardson Umpqua UPF 50+ Rope Performance Baseball Hat in Biscuit/Black, with an embroidered mosaic Groovy Builds front, black rope and Groovy Glasses mark on the back.",
-    note: "Custom Ink product mockups shown. Pricing and availability to be confirmed.",
+    note: "Custom Ink product mockups shown. Availability to be confirmed.",
+    price: "$95",
     image: {
       src: "/shop/groovy-biscuit-hat-front.jpg",
       alt: "Biscuit and black Richardson Umpqua rope hat with embroidered Groovy Builds mosaic lettering, front view",
@@ -155,7 +161,12 @@ function ProductCard({ item, number }: { item: CatalogItem; number: string }) {
         <p className="mt-3 text-sm leading-relaxed text-white/68">{item.description}</p>
         {item.note && <p className="mt-3 text-xs leading-relaxed text-white/55">{item.note}</p>}
         <div className="mt-auto pt-6"><div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
-          <span className="text-xs text-white/65">Price TBD</span>
+          {item.price ? (
+            <div>
+              <p className="text-2xl font-semibold tracking-tight text-white/95">{item.price}</p>
+              {item.priceDetail && <p className="mt-1 text-xs text-white/65">{item.priceDetail}</p>}
+            </div>
+          ) : <span className="text-xs text-white/65">Price TBD</span>}
           <span className="rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] uppercase tracking-[0.1em] text-white/65">Preview</span></div>
         </div>
       </div>
@@ -201,7 +212,7 @@ export default function ShopPage() {
         </header>
         <p role="note" className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[#dfcba2]/20 bg-[#dfcba2]/[0.045] px-4 py-3 text-xs leading-relaxed text-[#ded4bf] sm:text-sm">
           <span className="shrink-0 font-semibold uppercase tracking-[0.13em]">Catalog preview</span>
-          <span>Products, final photography, specifications and prices are being prepared. Ordering is not yet available.</span>
+          <span>Catalog and product details are being prepared. Prices shown are preview prices; ordering is not yet available.</span>
         </p>
 
         <section id="tools" className="scroll-mt-6 pt-14 sm:scroll-mt-8 sm:pt-20" aria-labelledby="tools-title">
@@ -244,7 +255,7 @@ export default function ShopPage() {
         <section id="merch" className="scroll-mt-6 border-t border-white/10 mt-16 pt-12 sm:scroll-mt-8 sm:mt-20 sm:pt-16" aria-labelledby="merch-title">
           <p className={smallLabel}>02 / Merch</p>
           <h2 id="merch-title" className="mt-2 text-3xl font-semibold tracking-tight text-white/95 sm:text-4xl">Wear it. Take it with you.</h2>
-          <p className="mb-7 mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">The Groovy Builds collection, beyond the jobsite.</p>
+          <p className="mb-7 mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">The Groovy Builds collection, beyond the jobsite. Preview retail pricing; shipping and applicable taxes will be added separately when checkout opens.</p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {merch.map((item, i) => <ProductCard key={item.id} item={item} number={String(i + 1).padStart(2, "0")} />)}
           </div>
