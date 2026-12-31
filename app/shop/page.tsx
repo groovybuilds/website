@@ -31,12 +31,14 @@ type CatalogItem = {
 const tools: CatalogItem[] = [
   {
     id: "main-knife",
+    price: "$49",
     name: "Fluting Knife",
     type: "Shape",
     description: "The main plaster knife for laying out a repeating decorative flute profile.",
   },
   {
     id: "starter-knife",
+    price: "$39",
     name: "Starter Knife",
     type: "Start",
     description: "A rail-guided version for establishing the first straight pass.",
@@ -44,18 +46,21 @@ const tools: CatalogItem[] = [
   },
   {
     id: "full-sander",
+    price: "$39",
     name: "Full-Length Flute Sander",
     type: "Refine",
     description: "A long profile-matched sanding tool for refining the surface inside each flute.",
   },
   {
     id: "half-sander",
+    price: "$29",
     name: "Half-Length Flute Sander",
     type: "Refine",
     description: "A compact profile-matched sander for detail work and tighter areas.",
   },
   {
     id: "flute-cutter",
+    price: "$35",
     name: "Hollow Flute Cutter",
     type: "Refine",
     description: "A shaping tool for recutting the plaster flute profile where needed.",
@@ -219,7 +224,7 @@ export default function ShopPage() {
           <div className="max-w-3xl">
             <p className={smallLabel}>01 / Tools</p>
             <h2 id="tools-title" className="mt-2 text-3xl font-semibold tracking-tight text-white/95 sm:text-4xl">Fluted plaster collection</h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">Designed around the process of creating and refining decorative flutes. Explore the proposed complete kit or choose the individual pieces you need.</p>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">Designed around the process of creating and refining decorative flutes. Explore the complete kit or choose the individual pieces you need. Shipping and applicable taxes will be added separately when checkout opens.</p>
           </div>
 
           <article className="mt-8 grid min-w-0 overflow-hidden rounded-3xl border border-[#d8c7ad]/25 bg-[#171615] lg:grid-cols-[1.1fr_1fr]">
@@ -232,20 +237,27 @@ export default function ShopPage() {
               <p className="relative mt-8 text-[10px] font-semibold uppercase tracking-[0.18em]">Kit photography pending</p>
             </div>
             <div className="flex min-w-0 flex-col justify-center p-6 sm:p-9">
-              <p className="text-[11px] uppercase tracking-[0.22em] text-[#dcd0b9]">Proposed complete kit · 6 pieces</p>
+              <p className="text-[11px] uppercase tracking-[0.22em] text-[#dcd0b9]">Complete kit · 6 pieces</p>
               <h3 className="mt-2 text-3xl font-semibold tracking-tight text-white/95">Fluted Plaster Toolkit</h3>
               <p className="mt-3 text-sm leading-relaxed text-white/65">A set built around the same finishing workflow, from the first guided pass through the final profile refinement.</p>
-              <ul className="mt-5 grid gap-2 text-sm text-white/80" aria-label="Proposed kit contents">
+              <ul className="mt-5 grid gap-2 text-sm text-white/80" aria-label="Kit contents">
                 {tools.map((item) => (
                   <li key={item.id} className="flex items-start gap-2"><span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#dcd0b9]" /><span>{item.name}{item.id === "main-knife" ? " × 2" : ""}</span></li>
                 ))}
               </ul>
-              <div className="mt-6 border-t border-white/10 pt-4 text-xs leading-relaxed text-white/60">Kit contents, bundle pricing and availability to be confirmed.</div>
+              <div className="mt-6 border-t border-white/10 pt-4">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
+                  <span className="text-4xl font-semibold tracking-tight text-white/95">$199</span>
+                  <span className="text-sm text-white/65"><span className="line-through">$240</span> individually</span>
+                  <span className="rounded-full border border-[#dcd0b9]/30 bg-[#dcd0b9]/10 px-2.5 py-1 text-xs font-semibold text-[#e7ddca]">Save $41</span>
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-white/60">Product photography coming soon. Availability to be confirmed.</p>
+              </div>
             </div>
           </article>
 
           <div className="mt-10">
-            <SectionHeading label="Build your own" title="Individual tools" description="Each tool has a different part to play in the finishing process. Final specifications and pricing will be confirmed before launch." />
+            <SectionHeading label="Build your own" title="Individual tools" description="Each tool has a different part to play in the finishing process. Product photography and final specifications are coming soon." />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {tools.map((item, i) => <ProductCard key={item.id} item={item} number={String(i + 1).padStart(2, "0")} />)}
             </div>
