@@ -22,6 +22,7 @@ type CatalogItem = {
   type: string;
   description: string;
   note?: string;
+  image?: { src: string; alt: string; label: string };
 };
 
 const tools: CatalogItem[] = [
@@ -71,7 +72,12 @@ const merch: CatalogItem[] = [
     name: "Groovy Builds Mug",
     type: "Drinkware",
     description: "A little Groovy Builds for the morning coffee.",
-    note: "Size, finish and artwork to be confirmed.",
+    note: "Product mockup shown; final product photography to follow.",
+    image: {
+      src: "/shop/groovy-builds-mug-mockup.png",
+      alt: "Groovy Builds stoneware mug mockup with blue and moss glaze and tan oval branded medallion",
+      label: "Product mockup",
+    },
   },
   {
     id: "hat",
@@ -93,11 +99,22 @@ function ProductCard({ item, number }: { item: CatalogItem; number: string }) {
       {/* Intentional placeholder: no unapproved CAD render or mock product photo. */}
       <div
         className="relative isolate flex aspect-[5/3] items-center justify-center overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#292826] via-[#1a1918] to-[#101010]"
-        aria-label={item.name + " — product photography pending"}
+        aria-label={item.name + " — " + (item.image?.label ?? "product photography pending")}
       >
-        <span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-8 select-none text-[128px] font-light leading-none tracking-[-0.1em] text-white/[0.04]">{number}</span>
-        <Image src="/brand/watermark.png" alt="" width={220} height={100} className="h-auto w-[48%] max-w-40 opacity-25" />
-        <span className="absolute bottom-3 left-4 text-[10px] uppercase tracking-[0.18em] text-white/55">Photography pending</span>
+        {item.image ? (
+          <>
+            <div className="absolute inset-0 bg-white">
+              <Image src={item.image.src} alt={item.image.alt} fill sizes="(min-width: 1280px) 352px, (min-width: 640px) 50vw, 100vw" className="object-contain p-3" />
+            </div>
+            <span className="absolute bottom-3 left-4 rounded-full bg-black/80 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-white">{item.image.label}</span>
+          </>
+        ) : (
+          <>
+            <span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-8 select-none text-[128px] font-light leading-none tracking-[-0.1em] text-white/[0.04]">{number}</span>
+            <Image src="/brand/watermark.png" alt="" width={220} height={100} className="h-auto w-[48%] max-w-40 opacity-25" />
+            <span className="absolute bottom-3 left-4 text-[10px] uppercase tracking-[0.18em] text-white/55">Photography pending</span>
+          </>
+        )}
       </div>
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <span className={smallLabel}>{item.type}</span>
