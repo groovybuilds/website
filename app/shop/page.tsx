@@ -105,7 +105,7 @@ const merch: CatalogItem[] = [
     description: "American Apparel Tri-Blend Crewneck Track T-shirt in Tri-Black, with the signature mosaic front, printed back and mint Groovy Glasses mark on the right sleeve.",
     note: "Product mockups shown. Size availability to be confirmed.",
     price: "$45",
-    priceDetail: "XS–XL · $49 for 2XL–3XL",
+    priceDetail: "S–XL · $49 for 2XL",
     image: {
       src: "/shop/groovy-tri-blend-front.png",
       alt: "Tri-Black Groovy Builds crewneck shirt front with the mosaic logo",
