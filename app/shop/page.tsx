@@ -93,10 +93,19 @@ const merch: CatalogItem[] = [
   },
   {
     id: "hat",
-    name: "Groovy Builds Hat",
+    name: "Groovy Biscuit Hat",
     type: "Headwear",
-    description: "Everyday headwear with the Groovy Builds branding.",
-    note: "Fit, color and decoration to be confirmed.",
+    description: "Richardson Umpqua UPF 50+ Rope Performance Baseball Hat in Biscuit/Black, with an embroidered mosaic Groovy Builds front, black rope and Groovy Glasses mark on the back.",
+    note: "Custom Ink product mockups shown. Pricing and availability to be confirmed.",
+    image: {
+      src: "/shop/groovy-biscuit-hat-front.jpg",
+      alt: "Biscuit and black Richardson Umpqua rope hat with embroidered Groovy Builds mosaic lettering, front view",
+      label: "Product mockup",
+      background: "#d7d7d7",
+    },
+    views: [
+      { src: "/shop/groovy-biscuit-hat-back.jpg", alt: "Back of the Groovy Biscuit Hat with Groovy Glasses embroidery and black adjustable closure", label: "Back" },
+    ],
   },
 ];
 
