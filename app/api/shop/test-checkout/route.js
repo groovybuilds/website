@@ -1,4 +1,5 @@
-import { checkoutConfig,SetupError,isAuthorized } from '../../../../lib/shop/config.mjs';
+import { SetupError,isAuthorized } from '../../../../lib/shop/config.mjs';
+import { loadCheckoutConfig } from '../../../../lib/shop/settings.mjs';
 import { normalizeCart,subtotal,CartError,isUuid } from '../../../../lib/shop/catalog.mjs';
 import { rpc,DatabaseError } from '../../../../lib/shop/db.mjs';
 import { stripeRequest,checkoutForm,validSessionUrl } from '../../../../lib/shop/stripe.mjs';
@@ -12,7 +13,7 @@ function verifyReservation(order,id,lines) {
   if(order.production_units>0&&(!Number.isSafeInteger(order.lead_business_days)||order.lead_business_days<1))throw new Error('Production capacity not confirmed');
 }
 export async function POST(request) {
-  let config;try{config=checkoutConfig();}catch(e){if(e instanceof SetupError)return reply({error:'Test checkout is not configured. No order was created.'},503);return reply({error:'Test checkout unavailable.'},503);}
+  let config;try{config=await loadCheckoutConfig();}catch(e){if(e instanceof SetupError)return reply({error:'Test checkout is not configured. No order was created.'},503);return reply({error:'Test checkout unavailable.'},503);}
   if(request.headers.get('origin')!==config.origin || !isAuthorized(request.headers.get('authorization'),config.accessToken))return reply({error:'Test access required.'},403);
   if(!(request.headers.get('content-type')||'').startsWith('application/json'))return reply({error:'Expected a JSON cart.'},415);
   let id;let lines;

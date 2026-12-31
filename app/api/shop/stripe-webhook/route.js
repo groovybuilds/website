@@ -1,4 +1,4 @@
-import { checkoutConfig } from '../../../../lib/shop/config.mjs';
+import { loadCheckoutConfig } from '../../../../lib/shop/settings.mjs';
 import { isUuid } from '../../../../lib/shop/catalog.mjs';
 import { rpc } from '../../../../lib/shop/db.mjs';
 import { verifyStripeSignature,stripeRequest,eventOutcome } from '../../../../lib/shop/stripe.mjs';
@@ -6,7 +6,7 @@ export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 export async function POST(request){
-  let config;try{config=checkoutConfig();}catch{return reply({error:'Test webhook disabled.'},503);}
+  let config;try{config=await loadCheckoutConfig();}catch{return reply({error:'Test webhook disabled.'},503);}
   const raw=await request.text();if(raw.length>1_000_000||!verifyStripeSignature(raw,request.headers.get('stripe-signature'),config.webhookSecret))return reply({error:'Invalid Stripe signature.'},400);
   let event;try{event=JSON.parse(raw);}catch{return reply({error:'Invalid event.'},400);}
   if(event.livemode!==false||!/^evt_[A-Za-z0-9]+$/.test(event.id||''))return reply({error:'Test event required.'},400);
