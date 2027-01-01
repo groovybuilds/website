@@ -2,7 +2,7 @@ import { SetupError,isAuthorized } from '../../../../lib/shop/config.mjs';
 import { loadCheckoutConfig } from '../../../../lib/shop/settings.mjs';
 import { normalizeCart,subtotal,CartError,isUuid } from '../../../../lib/shop/catalog.mjs';
 import { rpc,DatabaseError } from '../../../../lib/shop/db.mjs';
-import { stripeRequest,checkoutForm,validSessionUrl,StripeError } from '../../../../lib/shop/stripe.mjs';
+import { stripeRequest,checkoutForm,validSessionUrl,StripeError,findTestSession } from '../../../../lib/shop/stripe.mjs';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
@@ -33,7 +33,11 @@ export async function POST(request) {
       // Preserve a potentially ambiguous reservation. Do not silently release on a network timeout.
       // Stripe requires >=30 minutes before expiry; an orphan beyond this retry window is operator-reconciled.
       if(order.expires_at-Math.floor(Date.now()/1000)<1800)return reply({error:'Previous test reservation needs reconciliation. Contact the test operator.'},409);
-      session=await stripeRequest(config,'/checkout/sessions','POST',checkoutForm(config,order,lines),`gb-shop-test-${id}`);
+      try{session=await stripeRequest(config,'/checkout/sessions','POST',checkoutForm(config,order,lines),`gb-shop-test-${id}`);}
+      catch(e){if(!(e instanceof StripeError)||e.type!=='idempotency_error')throw e;
+        stage='idempotency-reconcile';session=await findTestSession(config,order);
+        if(!session){stage='stripe-session-reconciled';session=await stripeRequest(config,'/checkout/sessions','POST',checkoutForm(config,order,lines),`gb-shop-test-${id}-v2`);}
+      }
     }
     if(session.status!=='open'||session.client_reference_id!==id||session.metadata?.gb_order_id!==id||session.metadata?.gb_shop!=='test-v1'||session.currency!=='usd'||session.amount_subtotal!==order.subtotal||!/^cs_test_[A-Za-z0-9]+$/.test(session.id)||!validSessionUrl(session.url))return reply({error:'Test Checkout Session requires reconciliation; no payment confirmation.'},409);
     stage='attach-session';await rpc(config,'gb_shop_attach_session',{p_id:id,p_session:session.id});
@@ -42,7 +46,7 @@ export async function POST(request) {
     if(error instanceof DatabaseError&&error.code==='STOCK')return reply({error:'Confirmed test inventory or made-to-order capacity is not available for this cart.'},409);
     if(error instanceof DatabaseError&&error.code==='CONFLICT')return reply({error:'This test cart cannot reuse a different or completed reservation.'},409);
     // Only allow-listed safe fields, never raw Stripe/Postgres messages or credentials; authenticated test environment only.
-    const detail=error instanceof StripeError?` Stripe HTTP ${error.status}${error.code?' '+error.code:''}${error.param?' '+error.param:''}.`:'';
+    const detail=error instanceof StripeError?` Stripe HTTP ${error.status}${error.code?' '+error.code:''}${error.param?' '+error.param:''}${error.type?' '+error.type:''}${error.category?' ('+error.category+')':''}.`:'';
     return reply({error:`Test checkout could not be confirmed (${stage}).${detail} Retry the same cart; an operator must reconcile any uncertain reservation.`},503);
   }
 }
