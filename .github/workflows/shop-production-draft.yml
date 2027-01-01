@@ -113,3 +113,46 @@ jobs:
           rollback;
           SQL
           echo "Isolated migration, default-deny, rate/open-hold, proof, shipping, idempotency and expiry checks passed."
+
+  disabled-http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install project dependencies without scripts
+        run: npm ci --ignore-scripts
+      - name: Exercise real local Next entry points with ordering disabled
+        env:
+          # This is a disposable CI process only. No live credentials or database.
+          VERCEL_ENV: production
+          VERCEL_TARGET_ENV: production
+          VERCEL_GIT_COMMIT_REF: main
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          set -euo pipefail
+          npm run dev -- --hostname 127.0.0.1 --port 3099 > /tmp/gb-shop-next.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl --silent --show-error --fail --max-time 10 http://127.0.0.1:3099/shop > /tmp/catalog.html; then break; fi
+            sleep 2
+          done
+          grep -Fq 'Built for the craft.' /tmp/catalog.html
+          grep -Fq 'View cart' /tmp/catalog.html
+          grep -Fq 'Online ordering is not available yet.' /tmp/catalog.html
+          curl --silent --show-error --fail --max-time 30 'http://127.0.0.1:3099/shop/cart?sku=kit-fluted' > /tmp/cart.html
+          grep -Fq 'Continue to secure checkout' /tmp/cart.html
+          grep -Fq 'Online ordering is not available right now.' /tmp/cart.html
+          ! grep -Fq 'Private test access key' /tmp/cart.html
+          ! grep -Fq 'Use only Stripe test cards' /tmp/cart.html
+          curl --silent --show-error --fail --max-time 30 http://127.0.0.1:3099/shop/checkout-return > /tmp/return.html
+          grep -Fq 'does not confirm payment or an order' /tmp/return.html
+          code=$(curl --silent --show-error --max-time 15 --output /tmp/checkout-response.json --write-out '%{http_code}' -X POST http://127.0.0.1:3099/api/shop/checkout -H 'Content-Type: application/json' -d '{}')
+          test "$code" = 503
+          grep -Fq 'Shop ordering is not open yet.' /tmp/checkout-response.json
+          echo 'Real local catalog, cart, return and disabled checkout route checks passed.'
