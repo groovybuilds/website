@@ -74,7 +74,7 @@ begin
  end if;
  -- All reservation and terminal operations lock capacity first, then stock rows in SKU order.
  -- Fail closed even for a valid service request; the database gate is independent of env.
- perform 1 from gb_shop.launch_control where id=true and checkout_enabled and independent_account_verified and merch_counts_confirmed and production_confirmed and shipping_confirmed and tax_confirmed and fulfillment_confirmed and abuse_controls_confirmed and stripe_account_id is not null and supabase_project_ref is not null and shipping_rate_id is not null and shipping_cents is not null and tax_mode='stripe-live' and webhook_source='stripe-network-live' and webhook_event_id is not null and webhook_verified_at between now()-interval '7 days' and now() for share;
+ perform 1 from gb_shop.launch_control where id=true and checkout_enabled and independent_account_verified and merch_counts_confirmed and production_confirmed and shipping_confirmed and tax_confirmed and fulfillment_confirmed and abuse_controls_confirmed and stripe_account_id is not null and supabase_project_ref is not null and shipping_rate_id is not null and shipping_cents is not null and tax_mode='stripe-live' and webhook_source='stripe-network-live' and webhook_event_id is not null and webhook_verified_at between clock_timestamp()-interval '7 days' and clock_timestamp() for share;
  if not found then raise exception 'GB_LAUNCH_DISABLED'; end if;
  select * into cap from gb_shop.production_capacity where id=true for update;
  if not found then raise exception 'GB_STOCK_UNAVAILABLE'; end if;
