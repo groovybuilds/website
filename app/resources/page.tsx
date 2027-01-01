@@ -33,7 +33,7 @@ export default function ResourcesPage() {
             </div>
           </Link>
           <Link href="/resources/nashville-kitchen-remodel-cost" className="group mt-6 grid overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition hover:border-white/35 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:grid-cols-[0.8fr_1fr]">
-            <div className="relative min-h-64 overflow-hidden bg-neutral-900"><Image src="/portfolio/service/cooper-kitchen-overview.jpg" alt="Completed Groovy Builds kitchen with wood and green cabinetry" fill sizes="(min-width: 768px) 44vw, 100vw" className="object-cover" /></div>
+            <div className="relative min-h-64 overflow-hidden bg-neutral-900"><Image src="/portfolio/service/cooper-kitchen-overview.jpg" alt="Finished Cooper Lane kitchen with wood and green cabinetry" fill sizes="(min-width: 768px) 44vw, 100vw" className="object-cover" /></div>
             <div className="flex flex-col justify-center p-6 sm:p-9">
               <p className="text-xs uppercase tracking-[0.2em] text-white/50">Kitchen remodeling · Budgeting</p>
               <h3 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">What does a kitchen remodel cost in Nashville?</h3>

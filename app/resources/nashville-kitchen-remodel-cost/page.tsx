@@ -11,7 +11,7 @@ const info = {
   description: "A Nashville design-build contractor explains realistic kitchen remodeling budgets, cabinets, finishes, layout changes and what to plan before construction.",
   intro: "A kitchen is one of the hardest-working rooms in a home. A useful budget needs to account for what happens behind the cabinets as much as what you see on the finished countertops.",
   image: "/portfolio/service/cooper-kitchen-overview.jpg",
-  alt: "Finished Groovy Builds kitchen with warm wood cabinetry, dark green cabinets and large-format floor tile",
+  alt: "Finished Cooper Lane kitchen with warm wood cabinetry, dark green cabinets and large-format floor tile",
   width:1600,height:1200,
 };
 export const metadata = guideMetadata(info);
@@ -21,7 +21,7 @@ export default function KitchenCostGuide() {
   const premium = estimateBudget({...defaultSelection("kitchen"),finish:"premium"}).estimate;
   return (
     <ResourceGuide info={info}
-      caption={<><Link href="/services/kitchen-renovation/cooper-lane" className={guideLink}>Completed Nashville kitchen by Groovy Builds.</Link> Portfolio photograph; not a pricing example.</>}
+      caption={<><Link href="/services/kitchen-renovation/cooper-lane" className={guideLink}>Cooper Lane kitchen project, Nashville.</Link> Portfolio photograph; not a pricing example.</>}
       sections={[{id:"budget",label:"Typical investment"},{id:"included",label:"What goes into the work"},{id:"drivers",label:"What changes the budget"},{id:"planning",label:"Before you start"}]}
       related={[{href:"/services/kitchen-renovation",label:"Our kitchen portfolio"},{href:"/resources/nashville-bathroom-remodel-cost",label:"Bathroom remodel cost guide"},{href:"/services/3d-renders-and-design",label:"Measured design and rendering"}]}>
       <section id="budget" className="rounded-2xl border border-white/15 bg-white/[0.05] p-5 sm:p-7">
