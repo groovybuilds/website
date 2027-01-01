@@ -66,7 +66,7 @@ jobs:
           update gb_shop.merch_stock set on_hand=2,confirmed=true;
           update gb_shop.production_capacity set work_limit=10,lead_business_days=5,confirmed=true;
           update gb_shop.production_weights set work_units=1;
-          do $
+          do $$
           declare h1 text:=repeat('a',64);h2 text:=repeat('b',64);h3 text:=repeat('c',64);
             id1 uuid:='11111111-1111-4111-8111-111111111111'; id2 uuid:='22222222-2222-4222-8222-222222222222';
             id3 uuid:='33333333-3333-4333-8333-333333333333'; cart jsonb:='[{"sku":"mug-groovy","quantity":1}]';
@@ -109,7 +109,7 @@ jobs:
             perform public.gb_shop_record_live_event('evt_expired',id2,'cs_live_dummyTwo','expired',3600,null,'usd',null,null);
             if (select reserved from gb_shop.merch_stock where sku='mug-groovy')<>0 then raise exception 'expiry failed to release stock'; end if;
             if has_function_privilege('service_role','public.gb_shop_live_rate(text)','execute') or has_function_privilege('service_role','public.gb_shop_reserve_live(uuid,jsonb,text)','execute') or has_function_privilege('service_role','public.gb_shop_record_live_webhook_proof(text,text)','execute') or has_function_privilege('service_role','public.gb_shop_record_live_event(text,uuid,text,text,integer,integer,text,integer,integer)','execute') then raise exception 'draft live mutations unexpectedly granted'; end if;
-          end $;
+          end $$;
           rollback;
           SQL
           echo "Isolated migration, default-deny, rate/open-hold, proof, shipping, idempotency and expiry checks passed."
