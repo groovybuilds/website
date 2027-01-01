@@ -2,7 +2,7 @@ import { SetupError,isAuthorized } from '../../../../lib/shop/config.mjs';
 import { loadCheckoutConfig } from '../../../../lib/shop/settings.mjs';
 import { normalizeCart,subtotal,CartError,isUuid } from '../../../../lib/shop/catalog.mjs';
 import { rpc,DatabaseError } from '../../../../lib/shop/db.mjs';
-import { stripeRequest,checkoutForm,validSessionUrl,StripeError,findTestSession } from '../../../../lib/shop/stripe.mjs';
+import { stripeRequest,checkoutForm,validSessionUrl,StripeError,findTestSession,classifyTestUrl } from '../../../../lib/shop/stripe.mjs';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
@@ -39,8 +39,8 @@ export async function POST(request) {
         if(!session)return reply({error:'Stripe rejected a changed idempotency request; the complete test-session list confirms no matching session. Operator must release this synthetic reservation before creating a new checkout.'},409);
       }
     }
-    const checks={open:session.status==='open',reference:session.client_reference_id===id,orderMetadata:session.metadata?.gb_order_id===id,shopMetadata:session.metadata?.gb_shop==='test-v1',usd:session.currency==='usd',subtotal:session.amount_subtotal===order.subtotal,testId:/^cs_test_[A-Za-z0-9]+$/.test(session.id||''),url:validSessionUrl(session.url)};
-    if(Object.values(checks).some(v=>!v))return reply({error:`Test Checkout Session requires reconciliation (${Object.entries(checks).filter(([,v])=>!v).map(([k])=>k).join(', ')}); no payment confirmation.`},409);
+    const checks={open:session.status==='open',reference:session.client_reference_id===id,orderMetadata:session.metadata?.gb_order_id===id,shopMetadata:session.metadata?.gb_shop==='test-v1',usd:session.currency==='usd',subtotal:session.amount_subtotal===order.subtotal,testId:/^cs_test_[A-Za-z0-9]+$/.test(session.id||''),url:validSessionUrl(session.url,session.id)};
+    if(Object.values(checks).some(v=>!v))return reply({error:`Test Checkout Session requires reconciliation (${Object.entries(checks).filter(([,v])=>!v).map(([k])=>k).join(', ')}${checks.url?'':'; '+classifyTestUrl(session.url)}); no payment confirmation.`},409);
     stage='attach-session';await rpc(config,'gb_shop_attach_session',{p_id:id,p_session:session.id});
     return reply({url:session.url,mode:'test',productionLeadBusinessDays:order.lead_business_days??null});
   }catch(error){
