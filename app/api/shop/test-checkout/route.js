@@ -36,7 +36,7 @@ export async function POST(request) {
       try{session=await stripeRequest(config,'/checkout/sessions','POST',checkoutForm(config,order,lines),`gb-shop-test-${id}`);}
       catch(e){if(!(e instanceof StripeError)||e.type!=='idempotency_error')throw e;
         stage='idempotency-reconcile';session=await findTestSession(config,order);
-        if(!session){stage='stripe-session-reconciled';session=await stripeRequest(config,'/checkout/sessions','POST',checkoutForm(config,order,lines),`gb-shop-test-${id}-v2`);}
+        if(!session)return reply({error:'Stripe rejected a changed idempotency request; the complete test-session list confirms no matching session. Operator must release this synthetic reservation before creating a new checkout.'},409);
       }
     }
     if(session.status!=='open'||session.client_reference_id!==id||session.metadata?.gb_order_id!==id||session.metadata?.gb_shop!=='test-v1'||session.currency!=='usd'||session.amount_subtotal!==order.subtotal||!/^cs_test_[A-Za-z0-9]+$/.test(session.id)||!validSessionUrl(session.url))return reply({error:'Test Checkout Session requires reconciliation; no payment confirmation.'},409);
