@@ -84,6 +84,8 @@ export default async function ServicePage({ params }: ServicePageProps) {
               {(leadImage || hasProjects) ? <a href="#portfolio" className="rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white/85 transition hover:border-white/35">{service.key === "ground-up" ? "View trade detail ↓" : "View the work ↓"}</a> : null}
             </div>
             {service.key === "bathrooms" ? <p className="mt-5 text-sm text-white/75">Planning your investment? <Link href="/resources/nashville-bathroom-remodel-cost" className="font-medium text-[#f4f0e8] underline decoration-white/40 underline-offset-4 hover:decoration-white">Read our Nashville bathroom remodel cost guide.</Link></p> : null}
+            {service.key === "kitchens" ? <p className="mt-5 text-sm text-white/75">Planning your investment? <Link href="/resources/nashville-kitchen-remodel-cost" className="font-medium text-[#f4f0e8] underline decoration-white/40 underline-offset-4 hover:decoration-white">Read our Nashville kitchen remodel cost guide.</Link></p> : null}
+            {(service.key === "additions" || service.key === "ground-up" || service.key === "renders") ? <p className="mt-5 text-sm text-white/75">Considering a detached living space? <Link href="/resources/nashville-dadu-conversion-guide" className="font-medium text-[#f4f0e8] underline decoration-white/40 underline-offset-4 hover:decoration-white">Read our Nashville DADU conversion planning guide.</Link></p> : null}
             <p className="mt-8 text-xs leading-5 tracking-wide text-white/45">{AREA}</p>
           </div>
           {hasProjects ? null : leadImage ? <figure className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] shadow-[0_20px_60px_rgba(0,0,0,0.5)]">
