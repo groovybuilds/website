@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { testUiAllowed } from "../../lib/shop/config.mjs";
+import { productionUiAllowed } from "../../lib/shop/production-config.mjs";
+import { publicShopStatus } from "../../lib/shop/production-public-status.mjs";
+export const dynamic = "force-dynamic";
 import { PRODUCT_SELECT } from "../../lib/shop/catalog.mjs";
 import Navbar from "@/components/Navbar";
 
@@ -155,8 +158,7 @@ const merch: CatalogItem[] = [
 
 const smallLabel = "text-[11px] font-medium uppercase tracking-[0.22em] text-white/60";
 
-function ProductCard({ item, number }: { item: CatalogItem; number: string }) {
-  const showTestCart = testUiAllowed();
+function ProductCard({ item, number, showTestCart, showLiveCart, orderingOpen }: { item: CatalogItem; number: string; showTestCart: boolean; showLiveCart: boolean; orderingOpen: boolean }) {
   const selection = PRODUCT_SELECT[item.id as keyof typeof PRODUCT_SELECT];
   return (
     <article
@@ -207,8 +209,8 @@ function ProductCard({ item, number }: { item: CatalogItem; number: string }) {
               {item.priceDetail && <p className="mt-1 text-xs text-white/65">{showTestCart && item.id === "shirt" ? "S–XL · $49 for 2XL" : item.priceDetail}</p>}
             </div>
           ) : <span className="text-xs text-white/65">Price TBD</span>}
-          <span className="rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] uppercase tracking-[0.1em] text-white/65">Preview</span></div>
-          {showTestCart && selection && <Link href={`/shop/cart?sku=${selection}`} className="mt-4 inline-flex w-full justify-center rounded-full border border-[#e7ddca]/45 px-4 py-2.5 text-sm font-medium text-[#e7ddca] hover:bg-white/10">Choose in test cart</Link>}
+          <span className="rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] uppercase tracking-[0.1em] text-white/65">{orderingOpen ? (item.type === 'Apparel' || item.type === 'Drinkware' || item.type === 'Headwear' ? 'Check availability' : 'Made to order') : 'Catalog'}</span></div>
+          {(showTestCart || showLiveCart) && selection && <Link href={`/shop/cart?sku=${selection}`} className="mt-4 inline-flex w-full justify-center rounded-full border border-[#e7ddca]/45 px-4 py-2.5 text-sm font-medium text-[#e7ddca] hover:bg-white/10">{showTestCart ? 'Choose in test cart' : 'Choose in cart'}</Link>}
         </div>
       </div>
     </article>
@@ -227,8 +229,10 @@ function SectionHeading({ label, title, description }: { label: string; title: s
   );
 }
 
-export default function ShopPage() {
+export default async function ShopPage() {
   const showTestCart = testUiAllowed();
+  const showLiveCart = productionUiAllowed();
+  const orderingOpen = showLiveCart && (await publicShopStatus()).open;
   return (
     <main className="min-h-screen bg-[#0a0a0a] text-white">
       {/* Shop-only treatment keeps the large shared logo from covering a scrolling catalog. */}
@@ -249,20 +253,20 @@ export default function ShopPage() {
             <nav aria-label="Select a shop collection" className="mt-8 flex flex-wrap gap-3">
               <a href="#tools" className="rounded-full border border-[#e7ddca] bg-[#e7ddca] px-6 py-3 text-sm font-semibold text-black transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Explore tools <span aria-hidden="true">↘</span></a>
               <a href="#merch" className="rounded-full border border-white/20 bg-white/[0.035] px-6 py-3 text-sm font-semibold text-white/85 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Explore merch <span aria-hidden="true">↘</span></a>
-              {showTestCart && <Link href="/shop/cart" className="rounded-full border border-[#ded4bf]/50 bg-white/[0.04] px-6 py-3 text-sm font-semibold text-[#ded4bf] hover:bg-white/10">Open test cart</Link>}
+              {(showTestCart || showLiveCart) && <Link href="/shop/cart" className="rounded-full border border-[#ded4bf]/50 bg-white/[0.04] px-6 py-3 text-sm font-semibold text-[#ded4bf] hover:bg-white/10">{showTestCart ? 'Open test cart' : 'View cart'}</Link>}
             </nav>
           </div>
         </header>
         <p role="note" className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[#dfcba2]/20 bg-[#dfcba2]/[0.045] px-4 py-3 text-xs leading-relaxed text-[#ded4bf] sm:text-sm">
-          <span className="shrink-0 font-semibold uppercase tracking-[0.13em]">Catalog preview</span>
-          <span>Catalog and product details are being prepared. Prices shown are preview prices; ordering is not yet available.</span>
+          <span className="shrink-0 font-semibold uppercase tracking-[0.13em]" >{orderingOpen ? 'Online ordering' : 'Catalog'}</span>
+          <span>{orderingOpen ? 'Choose products to build your cart. Availability, US shipping and taxes are confirmed at checkout.' : 'Online ordering is not available yet. Browse the collection and check back for availability.'}</span>
         </p>
 
         <section id="tools" className="scroll-mt-6 pt-14 sm:scroll-mt-8 sm:pt-20" aria-labelledby="tools-title">
           <div className="max-w-3xl">
             <p className={smallLabel}>01 / Tools</p>
             <h2 id="tools-title" className="mt-2 text-3xl font-semibold tracking-tight text-white/95 sm:text-4xl">Fluted plaster collection</h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">Designed around the process of creating and refining decorative flutes. Explore the complete kit or choose the individual pieces you need. Design renders show the actual tool geometry; render color is illustrative. Shipping and applicable taxes will be added separately when checkout opens.</p>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">Designed around the process of creating and refining decorative flutes. Explore the complete kit or choose the individual pieces you need. Design renders show the actual tool geometry; render color is illustrative. Shipping and applicable taxes are separate.</p>
           </div>
 
           <article className="mt-8 grid min-w-0 overflow-hidden rounded-3xl border border-[#d8c7ad]/25 bg-[#171615] lg:grid-cols-[1.1fr_1fr]">
@@ -287,8 +291,8 @@ export default function ShopPage() {
                   <span className="text-sm text-white/65"><span className="line-through">$240</span> individually</span>
                   <span className="rounded-full border border-[#dcd0b9]/30 bg-[#dcd0b9]/10 px-2.5 py-1 text-xs font-semibold text-[#e7ddca]">Save $41</span>
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-white/60">{showTestCart ? "Made to order; production capacity and lead time are configured by the test operator." : "Product photography coming soon. Availability to be confirmed."}</p>
-                {showTestCart && <Link href="/shop/cart?sku=kit-fluted" className="mt-4 inline-flex rounded-full border border-[#e7ddca]/45 px-4 py-2.5 text-sm font-medium text-[#e7ddca] hover:bg-white/10">Choose kit in test cart</Link>}
+                <p className="mt-3 text-xs leading-relaxed text-white/60">{showTestCart ? "Made to order; production capacity and lead time are configured by the test operator." : "Tools are made to order. Product photography coming soon; availability confirmed at checkout."}</p>
+                {(showTestCart || showLiveCart) && <Link href="/shop/cart?sku=kit-fluted" className="mt-4 inline-flex rounded-full border border-[#e7ddca]/45 px-4 py-2.5 text-sm font-medium text-[#e7ddca] hover:bg-white/10">{showTestCart ? 'Choose kit in test cart' : 'Choose kit in cart'}</Link>}
               </div>
             </div>
           </article>
@@ -296,7 +300,7 @@ export default function ShopPage() {
           <div className="mt-10">
             <SectionHeading label="Build your own" title="Individual tools" description="Each tool has a different part to play in the finishing process. Design renders are based on the tool designs; product photography and final specifications are coming soon." />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {tools.map((item, i) => <ProductCard key={item.id} item={item} number={String(i + 1).padStart(2, "0")} />)}
+              {tools.map((item, i) => <ProductCard key={item.id} item={item} number={String(i + 1).padStart(2, "0")} showTestCart={showTestCart} showLiveCart={showLiveCart} orderingOpen={orderingOpen} />)}
             </div>
           </div>
         </section>
@@ -304,9 +308,9 @@ export default function ShopPage() {
         <section id="merch" className="scroll-mt-6 border-t border-white/10 mt-16 pt-12 sm:scroll-mt-8 sm:mt-20 sm:pt-16" aria-labelledby="merch-title">
           <p className={smallLabel}>02 / Merch</p>
           <h2 id="merch-title" className="mt-2 text-3xl font-semibold tracking-tight text-white/95 sm:text-4xl">Wear it. Take it with you.</h2>
-          <p className="mb-7 mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">The Groovy Builds collection, beyond the jobsite. Preview retail pricing; shipping and applicable taxes will be added separately when checkout opens.</p>
+          <p className="mb-7 mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">The Groovy Builds collection, beyond the jobsite. Shipping and applicable taxes are separate.</p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {merch.map((item, i) => <ProductCard key={item.id} item={item} number={String(i + 1).padStart(2, "0")} />)}
+            {merch.map((item, i) => <ProductCard key={item.id} item={item} number={String(i + 1).padStart(2, "0")} showTestCart={showTestCart} showLiveCart={showLiveCart} orderingOpen={orderingOpen} />)}
           </div>
         </section>
 

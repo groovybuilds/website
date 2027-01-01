@@ -22,7 +22,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Production configuration unit tests (no external services)
-        run: node --test tests/shop-production-config.test.mjs tests/shop-production-handlers.test.mjs
+        run: node --test tests/shop-production-config.test.mjs tests/shop-production-handlers.test.mjs tests/shop-production-public-status.test.mjs
       - name: Apply migration to disposable PostgreSQL container only
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
