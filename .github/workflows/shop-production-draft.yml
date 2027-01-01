@@ -1,0 +1,158 @@
+name: Isolated shop production draft checks
+on:
+  push:
+    branches: ['codex/shop-production-prep']
+permissions:
+  contents: read
+jobs:
+  isolated-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: disposable_ci_only
+          POSTGRES_DB: disposable_shop
+        options: >-
+          --health-cmd "pg_isready -U postgres -d disposable_shop"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Production configuration unit tests (no external services)
+        run: node --test tests/shop-production-config.test.mjs tests/shop-production-handlers.test.mjs tests/shop-production-public-status.test.mjs tests/shop-production-shipping-policy.test.mjs tests/shop-locked-hosted-candidate.test.mjs
+      - name: Apply migration to disposable PostgreSQL container only
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d disposable_shop -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon;
+          create role authenticated;
+          create role service_role;
+          SQL
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d disposable_shop -v ON_ERROR_STOP=1 < database/gb-shop-live-draft.sql
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d disposable_shop -v ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          begin
+            if (select count(*) from gb_shop.products)<>13 then raise exception 'catalog count mismatch'; end if;
+            if (select count(*) from gb_shop.merch_stock)<>7 then raise exception 'merchant SKU count mismatch'; end if;
+            if exists(select 1 from gb_shop.merch_stock where on_hand<>0 or reserved<>0 or confirmed) then raise exception 'inventory was seeded'; end if;
+            if exists(select 1 from gb_shop.production_capacity where work_limit<>0 or reserved<>0 or committed<>0 or confirmed or lead_business_days is not null) then raise exception 'capacity was seeded'; end if;
+            if exists(select 1 from gb_shop.launch_control where checkout_enabled or independent_account_verified or webhook_event_id is not null) then raise exception 'launch gate not disabled'; end if;
+            if (select count(*) from gb_shop.orders)<>0 or (select count(*) from gb_shop.events)<>0 then raise exception 'unexpected orders/events'; end if;
+            if has_function_privilege('service_role','public.gb_shop_reserve(uuid,jsonb)','execute') or has_function_privilege('service_role','public.gb_shop_attach_session(uuid,text)','execute') or has_function_privilege('service_role','public.gb_shop_record_event(text,uuid,text,text,integer,integer,text)','execute') then raise exception 'draft RPC unexpectedly writable'; end if;
+            if not has_function_privilege('service_role','public.gb_shop_read_live_readiness()','execute') or has_function_privilege('anon','public.gb_shop_read_live_readiness()','execute') or has_function_privilege('authenticated','public.gb_shop_read_live_readiness()','execute') then raise exception 'incorrect readiness privilege'; end if;
+            if (public.gb_shop_read_live_readiness()->>'checkout_enabled') is distinct from 'false' then raise exception 'readiness gate not false'; end if;
+            begin
+              perform public.gb_shop_reserve('11111111-1111-4111-8111-111111111111','[{"sku":"mug-groovy","quantity":1}]'::jsonb);
+              raise exception 'unexpected reservation';
+            exception when others then
+              if sqlerrm<>'GB_LAUNCH_DISABLED' then raise; end if;
+            end;
+            if (select count(*) from gb_shop.orders)<>0 then raise exception 'disabled gate unexpectedly created order'; end if;
+          end $$;
+          SQL
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d disposable_shop -v ON_ERROR_STOP=1 <<'SQL'
+          begin;
+          -- All records below exist only inside this disposable CI transaction.
+          update gb_shop.launch_control set stripe_account_id='acct_dummy',supabase_project_ref='abcdefghijklmnopqrst',
+            independent_account_verified=true,merch_counts_confirmed=true,production_confirmed=true,
+            shipping_confirmed=true,tax_confirmed=true,fulfillment_confirmed=true,abuse_controls_confirmed=true,
+            shipping_rate_id='shr_dummy',shipping_cents=1600,tax_mode='stripe-live',
+            max_cart_units=2,max_open_reservations=2,max_open_per_client=1,max_requests_per_client=2,max_global_requests=3;
+          update gb_shop.merch_stock set on_hand=2,confirmed=true;
+          update gb_shop.production_capacity set work_limit=10,lead_business_days=5,confirmed=true;
+          update gb_shop.production_weights set work_units=1;
+          do $$
+          declare h1 text:=repeat('a',64);h2 text:=repeat('b',64);h3 text:=repeat('c',64);
+            id1 uuid:='11111111-1111-4111-8111-111111111111'; id2 uuid:='22222222-2222-4222-8222-222222222222';
+            id3 uuid:='33333333-3333-4333-8333-333333333333'; cart jsonb:='[{"sku":"mug-groovy","quantity":1}]';
+            proof_time timestamptz;
+          begin
+            if public.gb_shop_record_live_webhook_proof('evt_wrong','acct_other') then raise exception 'wrong account proof accepted'; end if;
+            if not public.gb_shop_record_live_webhook_proof('evt_proof','acct_dummy') then raise exception 'proof rejected'; end if;
+            select webhook_verified_at into proof_time from gb_shop.launch_control;
+            if not public.gb_shop_record_live_webhook_proof('evt_proof','acct_dummy') then raise exception 'duplicate proof rejected'; end if;
+            if (select webhook_verified_at from gb_shop.launch_control) is distinct from proof_time then raise exception 'duplicate proof advanced timestamp'; end if;
+            if public.gb_shop_live_rate(h1) then raise exception 'disabled rate accepted'; end if;
+            update gb_shop.launch_control set checkout_enabled=true;
+            if not public.gb_shop_live_rate(h1) or not public.gb_shop_live_rate(h1) or public.gb_shop_live_rate(h1) then raise exception 'per-client rate limit failed'; end if;
+            if not public.gb_shop_live_rate(h2) or public.gb_shop_live_rate(h3) then raise exception 'global rate limit failed'; end if;
+            perform public.gb_shop_reserve_live(id1,cart,h1);
+            perform public.gb_shop_reserve_live(id1,cart,h1);
+            if (select reserved from gb_shop.merch_stock where sku='mug-groovy')<>1 then raise exception 'duplicate reserve changed stock'; end if;
+            begin
+              perform public.gb_shop_reserve_live(id1,cart,h2);
+              raise exception 'other client reused UUID';
+            exception when others then if sqlerrm<>'GB_ORDER_CONFLICT' then raise; end if; end;
+            begin
+              perform public.gb_shop_reserve_live(id2,cart,h1);
+              raise exception 'client exceeded open order cap';
+            exception when others then if sqlerrm<>'GB_STOCK_UNAVAILABLE' then raise; end if; end;
+            perform public.gb_shop_reserve_live(id2,cart,h2);
+            begin
+              perform public.gb_shop_reserve_live(id3,'[{"sku":"hat-biscuit","quantity":1}]',h3);
+              raise exception 'global open cap exceeded';
+            exception when others then if sqlerrm<>'GB_STOCK_UNAVAILABLE' then raise; end if; end;
+            perform public.gb_shop_attach_session(id1,'cs_live_dummyOne');
+            begin
+              perform public.gb_shop_record_live_event('evt_bad',id1,'cs_live_dummyOne','paid',3600,5400,'usd',1500,300);
+              raise exception 'wrong shipping accepted';
+            exception when others then if sqlerrm<>'GB_INVALID_EVENT' then raise; end if; end;
+            perform public.gb_shop_record_live_event('evt_paid',id1,'cs_live_dummyOne','paid',3600,5500,'usd',1600,300);
+            perform public.gb_shop_record_live_event('evt_paid',id1,'cs_live_dummyOne','paid',3600,5500,'usd',1600,300);
+            if (select on_hand from gb_shop.merch_stock where sku='mug-groovy')<>1 or (select reserved from gb_shop.merch_stock where sku='mug-groovy')<>1 or (select count(*) from gb_shop.events where id='evt_paid')<>1 then raise exception 'duplicate paid event changed stock'; end if;
+            perform public.gb_shop_attach_session(id2,'cs_live_dummyTwo');
+            perform public.gb_shop_record_live_event('evt_expired',id2,'cs_live_dummyTwo','expired',3600,null,'usd',null,null);
+            if (select reserved from gb_shop.merch_stock where sku='mug-groovy')<>0 then raise exception 'expiry failed to release stock'; end if;
+            if has_function_privilege('service_role','public.gb_shop_live_rate(text)','execute') or has_function_privilege('service_role','public.gb_shop_reserve_live(uuid,jsonb,text)','execute') or has_function_privilege('service_role','public.gb_shop_record_live_webhook_proof(text,text)','execute') or has_function_privilege('service_role','public.gb_shop_record_live_event(text,uuid,text,text,integer,integer,text,integer,integer)','execute') then raise exception 'draft live mutations unexpectedly granted'; end if;
+          end $$;
+          rollback;
+          SQL
+          echo "Isolated migration, default-deny, rate/open-hold, proof, shipping, idempotency and expiry checks passed."
+
+  disabled-http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install project dependencies without scripts
+        run: npm ci --ignore-scripts
+      - name: Exercise real local Next entry points with ordering disabled
+        env:
+          # This is a disposable CI process only. No live credentials or database.
+          VERCEL_ENV: production
+          VERCEL_TARGET_ENV: production
+          VERCEL_GIT_COMMIT_REF: main
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          set -euo pipefail
+          npm run dev -- --hostname 127.0.0.1 --port 3099 > /tmp/gb-shop-next.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl --silent --show-error --fail --max-time 10 http://127.0.0.1:3099/shop > /tmp/catalog.html; then break; fi
+            sleep 2
+          done
+          grep -Fq 'Built for the craft.' /tmp/catalog.html
+          grep -Fq 'View cart' /tmp/catalog.html
+          grep -Fq 'Online ordering is not available yet.' /tmp/catalog.html
+          curl --silent --show-error --fail --max-time 30 'http://127.0.0.1:3099/shop/cart?sku=kit-fluted' > /tmp/cart.html
+          grep -Fq 'Continue to secure checkout' /tmp/cart.html
+          grep -Fq 'Online ordering is not available right now.' /tmp/cart.html
+          ! grep -Fq 'Private test access key' /tmp/cart.html
+          ! grep -Fq 'Use only Stripe test cards' /tmp/cart.html
+          curl --silent --show-error --fail --max-time 30 http://127.0.0.1:3099/shop/checkout-return > /tmp/return.html
+          grep -Fq 'does not confirm payment or an order' /tmp/return.html
+          code=$(curl --silent --show-error --max-time 15 --output /tmp/checkout-response.json --write-out '%{http_code}' -X POST http://127.0.0.1:3099/api/shop/checkout -H 'Content-Type: application/json' -d '{}')
+          test "$code" = 503
+          grep -Fq 'Shop ordering is not open yet.' /tmp/checkout-response.json
+          echo 'Real local catalog, cart, return and disabled checkout route checks passed.'
