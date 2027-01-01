@@ -1,0 +1,58 @@
+name: Isolated shop production draft checks
+on:
+  push:
+    branches: ['codex/shop-production-prep']
+permissions:
+  contents: read
+jobs:
+  isolated-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: disposable_ci_only
+          POSTGRES_DB: disposable_shop
+        options: >-
+          --health-cmd "pg_isready -U postgres -d disposable_shop"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Production configuration unit tests (no external services)
+        run: node --test tests/shop-production-config.test.mjs
+      - name: Apply migration to disposable PostgreSQL container only
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d disposable_shop -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon;
+          create role authenticated;
+          create role service_role;
+          SQL
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d disposable_shop -v ON_ERROR_STOP=1 < database/gb-shop-live-draft.sql
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d disposable_shop -v ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          begin
+            if (select count(*) from gb_shop.products)<>13 then raise exception 'catalog count mismatch'; end if;
+            if (select count(*) from gb_shop.merch_stock)<>7 then raise exception 'merchant SKU count mismatch'; end if;
+            if exists(select 1 from gb_shop.merch_stock where on_hand<>0 or reserved<>0 or confirmed) then raise exception 'inventory was seeded'; end if;
+            if exists(select 1 from gb_shop.production_capacity where work_limit<>0 or reserved<>0 or committed<>0 or confirmed or lead_business_days is not null) then raise exception 'capacity was seeded'; end if;
+            if exists(select 1 from gb_shop.launch_control where checkout_enabled or independent_account_verified or webhook_event_id is not null) then raise exception 'launch gate not disabled'; end if;
+            if (select count(*) from gb_shop.orders)<>0 or (select count(*) from gb_shop.events)<>0 then raise exception 'unexpected orders/events'; end if;
+            if has_function_privilege('service_role','public.gb_shop_reserve(uuid,jsonb)','execute') or has_function_privilege('service_role','public.gb_shop_attach_session(uuid,text)','execute') or has_function_privilege('service_role','public.gb_shop_record_event(text,uuid,text,text,integer,integer,text)','execute') then raise exception 'draft RPC unexpectedly writable'; end if;
+            if not has_function_privilege('service_role','public.gb_shop_read_live_readiness()','execute') or has_function_privilege('anon','public.gb_shop_read_live_readiness()','execute') or has_function_privilege('authenticated','public.gb_shop_read_live_readiness()','execute') then raise exception 'incorrect readiness privilege'; end if;
+            if (public.gb_shop_read_live_readiness()->>'checkout_enabled') is distinct from 'false' then raise exception 'readiness gate not false'; end if;
+            begin
+              perform public.gb_shop_reserve('11111111-1111-4111-8111-111111111111','[{"sku":"mug-groovy","quantity":1}]'::jsonb);
+              raise exception 'unexpected reservation';
+            exception when others then
+              if sqlerrm<>'GB_LAUNCH_DISABLED' then raise; end if;
+            end;
+            if (select count(*) from gb_shop.orders)<>0 then raise exception 'disabled gate unexpectedly created order'; end if;
+          end $$;
+          SQL
+          echo "Isolated migration and default-deny checks passed."
