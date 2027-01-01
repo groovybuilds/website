@@ -1,3 +1,0 @@
-import {notFound} from 'next/navigation';import {bootstrapAllowed} from '../../../lib/shop/config.mjs';import Setup from './Setup.jsx';
-export const dynamic='force-dynamic';export const metadata={robots:{index:false,follow:false}};
-export default function Page(){if(!bootstrapAllowed())notFound();return <main className="min-h-screen bg-black text-white p-8"><h1 className="text-2xl">Isolated Stripe test setup</h1><p className="mt-2">No real payments or shipping rates.</p><Setup/></main>}
