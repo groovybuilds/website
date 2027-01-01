@@ -6,7 +6,7 @@ import ResourcesHeader from "@/components/ResourcesHeader";
 const path = "/resources";
 export const metadata: Metadata = {
   title: "Remodeling Resources | Nashville, TN",
-  description: "Straightforward planning advice from Groovy Builds: learn how to budget for a bathroom remodel and plan your Nashville home renovation.",
+  description: "Straightforward planning advice from Groovy Builds: learn how to budget for bathroom and kitchen remodels and plan a detached accessory dwelling conversion in Nashville.",
   alternates: { canonical: path },
   openGraph: { title: "Remodeling Resources | Groovy Builds", description: "Real-project insights to help plan your renovation.", url: path, type: "website", images: [{ url: "/portfolio/service/electric-avenue-bathroom-overview.webp", width: 1440, height: 1440, alt: "Finished Nashville hall bathroom by Groovy Builds" }] },
 };
@@ -29,6 +29,24 @@ export default function ResourcesPage() {
               <p className="text-xs uppercase tracking-[0.2em] text-white/50">Bathroom remodeling · Budgeting</p>
               <h3 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">What does a bathroom remodel cost in Nashville?</h3>
               <p className="mt-4 text-sm leading-7 text-white/70">Explore our typical investment ranges, the impact of layout changes and finish selections, and how to plan for a complete remodel.</p>
+              <span className="mt-6 text-sm font-semibold text-[#f4f0e8]">Read the guide →</span>
+            </div>
+          </Link>
+          <Link href="/resources/nashville-kitchen-remodel-cost" className="group mt-6 grid overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition hover:border-white/35 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:grid-cols-[0.8fr_1fr]">
+            <div className="relative min-h-64 overflow-hidden bg-neutral-900"><Image src="/portfolio/service/cooper-kitchen-overview.jpg" alt="Completed Groovy Builds kitchen with wood and green cabinetry" fill sizes="(min-width: 768px) 44vw, 100vw" className="object-cover" /></div>
+            <div className="flex flex-col justify-center p-6 sm:p-9">
+              <p className="text-xs uppercase tracking-[0.2em] text-white/50">Kitchen remodeling · Budgeting</p>
+              <h3 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">What does a kitchen remodel cost in Nashville?</h3>
+              <p className="mt-4 text-sm leading-7 text-white/70">Understand typical starting points, cabinetry and countertop choices, and the cost of changing your layout.</p>
+              <span className="mt-6 text-sm font-semibold text-[#f4f0e8]">Read the guide →</span>
+            </div>
+          </Link>
+          <Link href="/resources/nashville-dadu-conversion-guide" className="group mt-6 grid overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition hover:border-white/35 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:grid-cols-[0.8fr_1fr]">
+            <div className="relative min-h-64 overflow-hidden bg-neutral-900"><Image src="/portfolio/service/basement-bath-vanity-render.webp" alt="Groovy Builds design rendering of a compact bathroom, an illustration of space planning" fill sizes="(min-width: 768px) 44vw, 100vw" className="object-cover" /></div>
+            <div className="flex flex-col justify-center p-6 sm:p-9">
+              <p className="text-xs uppercase tracking-[0.2em] text-white/50">DADUs · Feasibility and planning</p>
+              <h3 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Planning a DADU conversion in Nashville</h3>
+              <p className="mt-4 text-sm leading-7 text-white/70">Learn what to check about an existing detached building, local approval requirements, utilities, measured design and construction scope.</p>
               <span className="mt-6 text-sm font-semibold text-[#f4f0e8]">Read the guide →</span>
             </div>
           </Link>
