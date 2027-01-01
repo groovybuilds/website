@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { label: "Home", href: "/" },
   { label: "Contact", href: "/contact" },
   { label: "Project Estimator", href: "/remodel-calculator" },
+  { label: "Resources", href: "/resources" },
   { label: "Careers", href: "/careers" },
   { label: "Shop", href: "/shop" },
   {
@@ -59,13 +60,13 @@ export default function Navbar() {
             <img
               src="/brand/watermark.png"
               alt=""
-              className="mt-2 h-auto w-[220px] sm:w-[300px] md:w-[390px] opacity-90 drop-shadow-[0_0_12px_rgba(0,0,0,0.95)]"
+              className="mt-2 h-auto w-[220px] sm:w-[300px] md:w-[390px] xl:w-[320px] opacity-90 drop-shadow-[0_0_12px_rgba(0,0,0,0.95)]"
             />
           </Link>
 
           {/* Desktop nav */}
           <nav
-            className="hidden xl:flex items-center gap-4 whitespace-nowrap text-sm text-white"
+            className="hidden xl:flex flex-wrap items-center justify-end gap-x-3 gap-y-2 whitespace-nowrap text-sm text-white"
             style={{ fontFamily: "'Monoton', cursive" }}
           >
             {NAV_ITEMS.map((item) => (
